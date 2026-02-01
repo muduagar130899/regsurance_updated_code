@@ -1,0 +1,300 @@
+// Light blue accent used in the design
+$end-users-accent: #5499fb;
+$end-users-accent-light: #e6f4ff;
+$end-users-border: #91caff;
+$end-users-text: #1f2937;
+
+.crm-view-users {
+  &__main-title {
+    margin: 0 0 25px 0 !important;
+    text-align: left;
+  }
+
+  &__controls {
+    margin-bottom: 24px;
+
+    &-row {
+      width: 100%;
+    }
+
+    &-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+  }
+
+  &__table {
+      /* 🔥 Remove bottom horizontal scrollbar */
+    .ant-table-body,
+    .ant-table-content {
+      overflow-x: hidden !important;
+    }
+
+    /* Prevent scroll shadow / scrollbar reserve */
+    .ant-table-container {
+      overflow-x: hidden !important;
+    }
+
+    /* Optional: if AntD still reserves space */
+    .ant-table {
+      overflow-x: hidden !important;
+    }
+
+    // border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    overflow: hidden;
+    background-color: #ffffff;
+
+    .ant-table {
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .ant-table-container {
+      border: none;
+    }
+
+    .ant-table-thead {
+      > tr > th {
+        background-color: #f6f8fa !important;
+        font-weight: 600;
+        color: #374151;
+        border-bottom: 2px solid #e5e7eb;
+        padding: 20px 16px;
+        text-align: left !important;
+        white-space: nowrap;
+        min-width: 120px;
+        height: auto;
+      }
+    }
+
+    .ant-table-tbody {
+      > tr {
+        height: 50px;
+
+        &:nth-child(even) {
+          background-color: #f9fafb;
+        }
+
+        &:hover {
+          background-color: #f3f4f6;
+        }
+
+        > td {
+          color: #374151;
+          border-bottom: 1px solid #e5e7eb;
+          border-right: 1px solid #f0f0f0;
+          padding: 12px 16px;
+          text-align: left !important;
+          white-space: nowrap;
+        }
+
+        &:last-child > td {
+          border-bottom: 1px solid #e5e7eb;
+        }
+      }
+    }
+  }
+
+  // End Users section – design matching provided image
+  &--end-users {
+    .crm-view-users__main-title {
+      margin-bottom: 20px !important;
+      font-weight: 700;
+      color: $end-users-text;
+    }
+
+    .crm-view-users__search-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding: 16px;
+      background: #ffffff;
+      border-radius: 12px;
+      // border: 1px solid #e5e7eb;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
+    }
+
+    .crm-view-users__search-input {
+      flex: 1;
+      min-width: 200px;
+      // max-width: 480px;
+      border: 2px solid #73a9f5 ;
+
+      .ant-input-affix-wrapper {
+        border-radius: 24px;
+        border-color: $end-users-border;
+        padding: 8px 16px;
+
+        &:hover,
+        &.ant-input-affix-wrapper-focused {
+          border-color: $end-users-accent;
+          box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
+        }
+      }
+
+      .ant-input {
+        &::placeholder {
+          color: #9ca3af;
+        }
+      }
+    }
+
+    .crm-view-users__search-icon {
+      color: #9ca3af;
+      font-size: 16px;
+    }
+
+    .crm-view-users__controls-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .crm-view-users__btn-search,
+    .crm-view-users__btn-add {
+      border-radius: 8px;
+      font-weight: 500;
+      background: #5499fb ;
+    }
+
+    .crm-view-users__btn-reset {
+      border-radius: 8px;
+      border-color: $end-users-border;
+      color: $end-users-text;
+
+      &:hover {
+        border-color: $end-users-accent;
+        color: $end-users-accent;
+      }
+    }
+
+    .crm-view-users__table-card {
+      border-radius: 12px;
+      overflow: hidden;
+      // border: 1px solid #e5e7eb;
+      background: #ffffff;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
+
+      .ant-card-body {
+        padding: 0;
+        background: #ffffff;
+      }
+    }
+
+    .crm-view-users__table {
+      border: none;
+      background: #ffffff !important;
+
+      .ant-table-thead > tr > th {
+        background-color: #ffffff !important;
+        color: $end-users-text;
+        font-weight: 700;
+        border-bottom: 1px solid #e5e7eb;
+        padding: 16px 16px;
+      }
+
+      .ant-table-placeholder {
+        background: #ffffff !important;
+      }
+
+      .ant-table-tbody > tr.ant-table-placeholder > td {
+        background: #ffffff !important;
+      }
+    }
+
+    .crm-view-users__empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 24px;
+      gap: 12px;
+      background: #ffffff;
+    }
+
+    .crm-view-users__empty-icon {
+      font-size: 48px;
+      color: $end-users-border;
+    }
+
+    .crm-view-users__empty-text {
+      font-size: 14px;
+      color: $end-users-text;
+      font-weight: 500;
+    }
+  }
+
+  &__status-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 80px;
+
+    .ant-spin {
+      margin: 0;
+    }
+  }
+
+  &__delete-modal-content {
+    padding-top: 8px;
+  }
+
+  &__delete-details {
+    display: grid;
+    gap: 12px;
+  }
+
+  &__delete-details-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    background-color: #f9fafb;
+    // border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 12px;
+  }
+
+  &__delete-details-value {
+    font-size: 14px;
+    color: #1f2937;
+    word-break: break-word;
+  }
+
+  &__info-alert {
+    margin-top: 8px;
+  }
+
+  &__create-user-modal,
+  &__create-supplier-modal {
+    & div.ant-modal-header {
+      margin-bottom: 25px;
+    }
+  }
+
+  // Create End User modal: custom button/switch color #5499fb
+  &__create-user-modal {
+    .ant-modal-footer .ant-btn-primary {
+      background: #5499fb;
+      border-color: #5499fb;
+
+      &:hover:not(:disabled) {
+        background: #3d7de8;
+        border-color: #3d7de8;
+      }
+    }
+
+    .ant-switch-checked {
+      background: #5499fb !important;
+
+      &:hover:not(.ant-switch-disabled) {
+        background: #3d7de8 !important;
+      }
+    }
+  }
+}

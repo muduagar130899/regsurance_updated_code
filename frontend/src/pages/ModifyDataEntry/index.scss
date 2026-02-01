@@ -1,0 +1,153 @@
+.crm-search-download-file {
+    &__table-title {
+        margin: 0 0 25px 0 !important;
+        text-align: left;
+    }
+
+    .ant-row {
+        row-gap: 15px !important;
+    }
+
+    &__card {
+        width: 100%;
+        text-align: left;
+    }
+
+    // Common table styles (applied to all tables)
+    .ant-table {
+        border-radius: 6px;
+        overflow: hidden;
+    }
+
+    .ant-table-container {
+        border: none;
+    }
+
+    .ant-table-thead {
+        margin: 0;
+        padding: 0;
+
+        > tr {
+            > th {
+                background-color: #f6f8fa !important;
+                font-weight: 600;
+                color: #374151;
+                border-bottom: 2px solid #e5e7eb;
+                padding: 20px 16px;
+                text-align: left !important;
+                white-space: nowrap;
+            }
+        }
+    }
+
+    .ant-table-tbody {
+        margin: 0;
+        padding: 0;
+
+        > tr {
+            &:first-child {
+                border-top: none;
+            }
+        }
+    }
+
+    .ant-table-placeholder {
+        display: none;
+    }
+
+    .ant-empty {
+        display: none;
+    }
+
+    .ant-table-body {
+        margin: 0;
+    }
+
+    &__data-table {
+        width: 100%;
+        min-width: max-content;
+
+        .ant-table {
+            width: 100%;
+            min-width: max-content;
+        }
+
+        .ant-table-container {
+            width: 100%;
+            min-width: max-content;
+        }
+
+        .ant-table-thead > tr {
+            // Hide measure row
+            &.ant-table-measure-row {
+                display: none !important;
+            }
+
+            > th {
+                height: auto;
+            }
+        }
+
+        .ant-table-tbody > tr.ant-table-row:nth-child(odd),
+        .ant-table-tbody > tr.ant-table-row:nth-child(even) {
+            background-color: #ffffff !important; /* Or your desired color */
+        }
+
+        .ant-table-tbody > tr.ant-table-row:hover {
+            background-color: #f3f4f6 !important;
+        }
+
+        .ant-table-tbody > tr > td {
+            color: #374151;
+            border-bottom: 1px solid #e5e7eb;
+            border-right: 1px solid #f0f0f0;
+            text-align: left !important;
+            white-space: nowrap;
+            height: 70px !important;
+            vertical-align: middle;
+            line-height: 1.5;
+            box-sizing: border-box;
+            position: relative;
+            transition: background-color 0.2s ease;
+
+            .ant-input {
+                border: none !important;
+                box-shadow: none !important;
+                padding: 20px 10px !important;
+                height: 40px !important;
+                background: transparent !important;
+                font-size: 16px;
+                line-height: 1.5;
+            }
+
+            .ant-input:focus {
+                border: none !important;
+                box-shadow: none !important;
+                outline: 1px solid #1890ff;
+                outline-offset: -2px;
+            }
+        }
+    }
+
+    &__pivot-table {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .ant-card-body {
+        padding: 15px;
+    }
+
+    &__save-button-container {
+        text-align: right;
+        margin-top: 16px;
+    }
+
+    &__save-columns-button {
+        width: auto !important;
+
+        &.ant-btn {
+            gap: 15px;
+        }
+    }
+}

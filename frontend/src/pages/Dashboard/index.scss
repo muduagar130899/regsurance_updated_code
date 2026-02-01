@@ -1,0 +1,696 @@
+.crm-dashboard {
+    &__title {
+        margin: 0 0 24px 0 !important;
+        text-align: left;
+        font-weight: 700 !important
+    }
+
+    &__accordion {
+        margin-bottom: 24px;
+
+        /* Expand / collapse icon wrapper */
+        .ant-collapse-expand-icon {
+            font-size: 20px; // bigger
+            font-weight: 700; // bolder
+        }
+
+        /* The actual arrow icon */
+        .ant-collapse-arrow {
+            font-size: 20px !important;
+            font-weight: 700;
+            color: #374151; // dark gray (optional)
+        }
+
+
+        .ant-collapse-item {
+            border: none !important;
+            margin-bottom: 0 !important;
+
+            .ant-collapse-header {
+                min-height: 60px;
+                height: 60px;
+                padding: 0 24px !important;
+                line-height: 40px;
+                text-align: left;
+                background: linear-gradient(135deg, #5499fb 0%, #197eeb 100%);
+                color: #ffffff;
+                border-radius: 8px 8px 0 0 !important;
+
+                .ant-collapse-arrow {
+                    color: #ffffff;
+                    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                    top: 50%;
+                    transform: translateY(-50%);
+                }
+            }
+
+            &.ant-collapse-item-active {
+                .ant-collapse-header {
+                    .ant-collapse-arrow {
+                        transform: translateY(-50%) rotate(0deg);
+                    }
+                }
+            }
+        }
+
+        .ant-collapse-header-text {
+            margin-top: 16px;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .ant-collapse-expand-icon {
+            margin-top: 23px;
+            margin-left: -10px;
+
+        }
+
+        .ant-collapse-content {
+            border: none !important;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+
+            .ant-collapse-content-box {
+                padding: 1px 24px 24px 24px !important;
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+            }
+        }
+
+        // Override Ant Design's default animation timing
+        .ant-motion-collapse {
+            transition: height 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        }
+
+        .ant-motion-collapse-active {
+            transition: height 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        }
+    }
+
+    &__loading {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 400px;
+    }
+
+    &__section {
+        margin-top: 32px;
+    }
+
+    &__section-title {
+        margin-bottom: 16px !important;
+        font-size: 20px;
+        font-weight: 600;
+    }
+
+    &__grid-col {
+        display: flex;
+    }
+
+    &__card {
+        width: 100%;
+        border: none;
+        border-radius: 12px !important;
+        background-color: #fff;
+
+        .ant-card-body {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            padding: 24px;
+        }
+    }
+
+    &__card--summary {
+        min-height: 180px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+
+    }
+
+    &__card--detail {
+        min-height: 160px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    &__kpi-row {
+        margin-bottom: 24px;
+    }
+
+    &__kpi-card {
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        transition: transform 0.2s, box-shadow 0.2s;
+
+        &:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+        }
+
+        .ant-statistic-title {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .ant-statistic-content {
+            font-size: 28px;
+            font-weight: 700;
+        }
+    }
+
+    &__completeness-card {
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        height: 100%;
+
+        .ant-card-body {
+            padding: 20px;
+        }
+    }
+
+    &__text {
+        font-weight: 500;
+        font-size: 15px;
+    }
+
+
+    &__completeness-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+
+    }
+
+    &__completeness-value {
+        font-size: 24px;
+        font-weight: 700;
+        color: #5499fb;
+    }
+
+    &__completeness-detail {
+        display: block;
+        margin-top: 8px;
+        font-size: 12px;
+    }
+
+    &__chart-card {
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        height: 100%;
+
+        .ant-card-head {
+            border-bottom: 1px solid #f0f0f0;
+            padding: 16px 24px;
+
+            .ant-card-head-title {
+                font-size: 16px;
+                font-weight: 600;
+            }
+        }
+
+        .ant-card-body {
+            padding: 24px;
+        }
+    }
+
+    &__chart-container {
+        width: 100%;
+        min-height: 300px;
+        overflow: visible;
+
+        // Ensure labels are visible outside the container
+        svg {
+            overflow: visible;
+        }
+
+        &--pie {
+            height: 330px;
+            min-height: 330px;
+        }
+
+        &--rose {
+            height: 500px;
+            min-height: 500px;
+            overflow: visible;
+        }
+    }
+
+    &__no-data {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 300px;
+        color: #999;
+    }
+
+    &__metric-card {
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        transition: transform 0.2s, box-shadow 0.2s;
+
+        // &:hover {
+        //     transform: translateY(-4px);
+        //     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+        // }
+
+        .ant-card-body {
+            padding: 24px;
+        }
+    }
+
+    &__metric-content {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    &__metric-icon {
+        font-size: 32px;
+    }
+
+    &__metric-info {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+    }
+
+    &__metric-label {
+        font-size: 20px;
+        font-weight: 400;
+        color: #000;
+        margin-bottom: 8px;
+    }
+
+    &__metric-value {
+        font-size: 28px;
+        font-weight: 700;
+        color: #000;
+    }
+
+    &__card-label {
+        font-size: 16px;
+        color: #666;
+        margin-bottom: 16px;
+        line-height: 1.4;
+    }
+
+    &__card-value {
+        font-size: 28px;
+        font-weight: 700;
+        color: #000;
+        margin-top: auto;
+    }
+
+    &__card-heading {
+        font-size: 18px;
+        font-weight: 600;
+        color: #1f1f1f;
+        margin-bottom: 12px;
+    }
+
+    &__card-text {
+        font-size: 16px;
+        color: #595959;
+        line-height: 1.5;
+    }
+}
+
+/* =====================================
+   CARD / BOX REFINEMENT (DASHBOARD)
+===================================== */
+
+.crm-dashboard {
+
+    /* Apply to all dashboard cards */
+    &__metric-card,
+    &__card,
+    &__chart-card,
+    &__completeness-card,
+    &__card--summary,
+    &__card--detail {
+      border: none !important;
+  
+      /* Box shadow: left, right & bottom only */
+      box-shadow:
+        2px 6px 14px rgba(0, 0, 0, 0.08),   /* right */
+       -2px 6px 14px rgba(0, 0, 0, 0.08),   /* left */
+        0  6px 14px rgba(0, 0, 0, 0.08);    /* bottom */
+    }
+  
+    /* =========================
+       Reduce text size slightly
+    ========================= */
+  
+    &__metric-label {
+      font-size: 16px;   /* was 20px */
+      font-weight: 400;
+    }
+  
+    &__metric-value {
+      font-size: 24px;   /* was 28px */
+      font-weight: 700;
+    }
+  
+    &__card-label {
+      font-size: 14px;
+    }
+  
+    &__card-value {
+      font-size: 24px;
+    }
+  
+    &__card-heading {
+      font-size: 16px;
+    }
+  
+    &__card-text {
+      font-size: 14px;
+    }
+  }
+
+  /* =====================================
+   SQUARE CARDS (EQUAL WIDTH & HEIGHT)
+===================================== */
+
+.crm-dashboard {
+
+    &__metric-card,
+    &__card,
+    &__chart-card,
+    &__completeness-card,
+    &__card--summary,
+    &__card--detail {
+      aspect-ratio: 1 / 0.4;   // 👈 makes card square
+      width: 100%;
+      border: none !important;
+  
+      /* Bottom + sides shadow only */
+      box-shadow:
+        2px 6px 14px rgba(0, 0, 0, 0.08),
+       -2px 6px 14px rgba(0, 0, 0, 0.08),
+        0  6px 14px rgba(0, 0, 0, 0.08);
+  
+      display: flex;
+      flex-direction: column;
+    }
+  
+    /* Make card content adapt inside square */
+    .ant-card-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;   // vertically center content
+    }
+  }
+  
+
+  
+  /* =====================================================
+   HAZARD & COMPLIANCE – ALIGN WITH DASHBOARD DESIGN
+===================================================== */
+
+.crm-dashboard {
+
+    /* ---------- KPI ROW (same as others) ---------- */
+    &__section {
+      display: flex;
+    //   flex-wrap: nowrap;
+    //   gap: 16px;
+    //   overflow-x: auto;
+    }
+  
+    /* Force KPI cards into same size + row */
+    &__section > .ant-col {
+    //   flex: 0 0 240px;
+      display: flex;
+    }
+  
+    /* ---------- KPI CARDS ---------- */
+    &__metric-card {
+      width: 100%;
+      aspect-ratio: 1 / 0.4;
+      border: none !important;
+      border-radius: 12px;
+      background: #ffffff;
+  
+      box-shadow:
+        2px 6px 14px rgba(0, 0, 0, 0.08),
+       -2px 6px 14px rgba(0, 0, 0, 0.08),
+        0  6px 14px rgba(0, 0, 0, 0.08);
+  
+      display: flex;
+      flex-direction: column;
+    }
+  
+    .crm-dashboard__metric-card .ant-card-body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+  
+    /* Smaller KPI text */
+    &__metric-label {
+      font-size: 13px;
+      font-weight: 500;
+    }
+  
+    &__metric-value {
+      font-size: 22px;
+      font-weight: 700;
+    }
+  
+    /* ---------- UN CERTIFICATION SECTION ---------- */
+    /* Make it FULL WIDTH */
+    &__section .ant-col-lg-12 {
+      flex: 0 0 100% !important;
+      max-width: 100% !important;
+    }
+  
+    /* UN Certification Card */
+    &__chart-card {
+      width: 100%;
+      border: none !important;
+      border-radius: 12px;
+      background: #ffffff;
+  
+      box-shadow:
+        2px 6px 14px rgba(0, 0, 0, 0.08),
+       -2px 6px 14px rgba(0, 0, 0, 0.08),
+        0  6px 14px rgba(0, 0, 0, 0.08);
+    }
+  
+    &__chart-card .ant-card-head {
+      border-bottom: none;
+      padding: 20px 24px;
+    }
+  
+    &__chart-card .ant-card-head-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+  
+    &__chart-card .ant-card-body {
+      padding: 24px;
+    }
+  
+    /* ---------- RISK HEATMAP CARD ---------- */
+    &__section .ant-col-24 > .ant-card {
+      border: none !important;
+      border-radius: 12px;
+      background: #ffffff;
+  
+      box-shadow:
+        2px 6px 14px rgba(0, 0, 0, 0.08),
+       -2px 6px 14px rgba(0, 0, 0, 0.08),
+        0  6px 14px rgba(0, 0, 0, 0.08);
+    }
+  
+    /* Table header cleanup */
+    table thead tr {
+      background-color: #f6f8fa !important;
+    }
+  
+    table th {
+      font-size: 13px;
+      font-weight: 600;
+    }
+  
+    table td {
+      font-size: 13px;
+    }
+  
+    /* Remove harsh borders inside table */
+    table th,
+    table td {
+      border-color: #e5e7eb !important;
+    }
+  }
+  
+/* =====================================
+   HEADER USER DROPDOWN – REFINED UI
+===================================== */
+
+.crm-header {
+
+    /* Dropdown container */
+    &__dropdown {
+      .ant-dropdown-menu {
+        padding: 12px;
+        border-radius: 12px;
+        min-width: 260px;
+        background: #ffffff;
+        
+        
+  
+        /* Soft floating shadow */
+        box-shadow:
+          0 12px 28px rgba(0, 0, 0, 0.12),
+          0 6px 12px rgba(0, 0, 0, 0.08);
+      }
+  
+      /* Remove default item padding */
+      .ant-dropdown-menu-item,
+      .ant-dropdown-menu-submenu-title {
+        padding: 10px 12px;
+        border-radius: 8px;
+        // display: flex;
+        // flex-direction: column;
+        // align-items: flex-start;
+      }
+    }
+  
+    /* ===============================
+       USER INFO HEADER (TOP SECTION)
+    =============================== */
+  
+    &__user-info {
+      display: flex;
+      align-items:center;
+      gap: 12px;
+      padding: 10px 4px 14px;
+    }
+  
+    &__user-avatar img {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid #e5e7eb;
+    }
+  
+    &__user-details {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+  
+    &__user-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: #111827;
+    }
+  
+    &__user-role {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #4338ca;
+      border: none;
+      width: fit-content;
+    }
+  
+    /* Divider spacing */
+    .ant-dropdown-menu-item-divider {
+      margin: 8px 0;
+    }
+  
+    /* ===============================
+       MENU ITEMS
+    =============================== */
+  
+    &__menu-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #374151;
+    }
+  
+    &__menu-item svg {
+      font-size: 16px;
+      color: #6b7280;
+    }
+  
+    /* Hover effect for normal items */
+    .ant-dropdown-menu-item:not(.ant-dropdown-menu-item-danger):hover {
+      background-color: #f3f4f6;
+    }
+  
+    .ant-dropdown-menu-item:hover .crm-header__menu-item svg {
+      color: #111827;
+    }
+  
+    /* ===============================
+       LOGOUT (DANGER ITEM)
+    =============================== */
+  
+    &__menu-item--danger {
+      color: #dc2626;
+    }
+  
+    &__menu-item--danger svg {
+      color: #dc2626;
+    }
+  
+    /* Disable hover background for logout */
+    .ant-dropdown-menu-item-danger:hover {
+      background-color: transparent !important;
+    }
+  }
+  
+  .crm-header {
+
+    &__user-info {
+      display: flex;
+      align-items: flex-start;   // 👈 change from center to flex-start
+      gap: 12px;
+      padding: 10px 4px 14px;
+    }
+  
+    &__user-details {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;   // 👈 force left alignment
+      gap: 4px;
+    }
+  
+    &__user-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: #111827;
+      text-align: left;          // 👈 safety
+    }
+  
+    &__user-role {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #4338ca;
+      border: none;
+      width: fit-content;
+      text-align: left;          // 👈 safety
+    }
+  
+  }
+  

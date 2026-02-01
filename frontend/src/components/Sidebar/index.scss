@@ -1,0 +1,126 @@
+.crm-sidebar {
+    width: 100% !important;
+    min-width: 100% !important;
+    padding: 10px;
+    background: #fff;
+    border-radius: 10px;
+    
+    display: flex;                // menu items placed in horizontally
+    justify-content: center;     
+    align-items: center;       
+    position: relative; /* NOT sticky */
+        
+  }
+  
+  /* Horizontal menu container */
+  .crm-sidebar .ant-menu-horizontal {
+    display: flex !important;
+    justify-content: center !important;
+    width: 100%;
+    border-bottom: none;
+    
+    
+  }
+  
+  /* Each menu item */
+  .crm-sidebar .ant-menu-item,
+  .crm-sidebar .ant-menu-submenu-title {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    // gap: 2px;
+    min-height: 40px;
+    // font-weight: bold;
+  }
+  
+
+  .ant-menu-item a {
+    font-weight: 500;   /* semi-bold */
+  }
+   
+
+  /* Hover background + text color */
+.ant-menu-horizontal .ant-menu-item:hover {
+  background-color: #5499fb !important; /* AntD blue */
+}
+
+// .ant-menu-horizontal .ant-menu-item:hover a,
+// .ant-menu-horizontal .ant-menu-item:hover span {
+//   color: #000 !important;
+// }
+
+
+
+  .ant-menu-horizontal .ant-menu-item-selected {
+    background-color: #5499fb  !important;
+    border-radius: 5%;
+  }
+  
+  .ant-menu-horizontal .ant-menu-item-selected a,
+  .ant-menu-horizontal .ant-menu-item-selected span {
+    color: #ffffff !important;
+  }
+  
+
+ /* Space between menu items */
+.ant-menu-horizontal {
+  gap: 6px;                 /* space between items */
+}
+
+/* Menu item style */
+.ant-menu-horizontal .ant-menu-item {
+  // border: 1px solid #e6e6e6; /* subtle border */
+  border-radius: 10px;      /* smooth corners */
+  padding: 0 15px;
+  margin: 4px 0;
+}
+
+/* Hover effect */
+.ant-menu-horizontal .ant-menu-item:hover {
+  background-color: #b4bdca !important;
+  border-radius: 8px !important;
+  // border-color: #1677ff;
+}
+
+/* Hover text color */
+.ant-menu-horizontal .ant-menu-item:hover a,
+.ant-menu-horizontal .ant-menu-item:hover span {
+  border-radius: 8px !important;
+}
+
+/* Selected item */
+.ant-menu-horizontal .ant-menu-item-selected {
+  background-color: #5499fb  !important;
+  // border-color: #1677ff;
+  border-radius: 8px !important;
+}
+
+.ant-menu-horizontal .ant-menu-item .ant-menu-title-content {
+  padding: 2px 6px;
+}
+
+/* Selected text */
+.ant-menu-horizontal .ant-menu-item-selected a {
+  color: #ffffff !important;
+}
+
+
+/* Remove horizontal menu underline */
+.ant-menu-horizontal > .ant-menu-item::after,
+.ant-menu-horizontal > .ant-menu-submenu::after {
+  border-bottom: none !important;
+}
+
+.ant-menu-horizontal > .ant-menu-item-active::after,
+.ant-menu-horizontal > .ant-menu-item-selected::after {
+  border-bottom: none !important;
+}
+
+
+
+.ant-menu-horizontal
+  .ant-menu-item-selected,
+.ant-menu-horizontal
+  .ant-menu-item-selected:hover {
+  background-color: #5499fb  !important;
+}

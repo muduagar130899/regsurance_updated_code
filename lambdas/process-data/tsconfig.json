@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+		"module": "ESNext",
+		"moduleResolution": "node",
+		"esModuleInterop": true,
+		"allowSyntheticDefaultImports": true,
+		"outDir": "./dist",
+		"baseUrl": "./",
+		"paths": {
+			"helpers": [ "src/helpers/index.ts" ],
+			"@common-library": [ "../../common-library/index.ts" ]
+		},
+		"noEmit": true,
+		"strict": true,
+		"skipLibCheck": true,
+		"allowImportingTsExtensions": true,
+		"noEmitOnError": false
+  },
+  "include": [
+    "src/**/*",
+    "_scripts/**/*"
+  ],
+  "exclude": ["node_modules", "dist"]
+}

@@ -1,0 +1,45 @@
+.crm-layout {
+    padding: 15px;
+
+    // Sticky header/navbar – stays at top on scroll
+    &__header-row {
+        position: sticky;
+        top: 0;
+        z-index: 2000;
+        background: #fff; /* prevent content showing through when scrolling */
+    }
+
+    &__header-wrap {
+        position: sticky;
+        top: 0;
+        z-index: 2000;
+    }
+
+    // Ensure first row (header) has no top margin to prevent scroll offset
+    > .ant-row:first-child {
+        margin-top: 0 !important;
+    }
+
+    &__sidebar-space {
+        background: #fff;
+    }
+
+    &__sidebar-space,
+    &__content-space {
+        min-height: calc(100vh - 175px); /* Full viewport minus header/footer space */
+        // box-shadow: 0 -4px 23px 0 rgba(0, 0, 0, 0.13), 0 1px 1px 0 rgba(0, 0, 0, 0.11);
+        // border-radius: 10px;
+    }
+
+    &-content {
+        padding: 15px;
+    }
+
+    &__loading-screen {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0; /* Remove padding for loading screen */
+    }
+}

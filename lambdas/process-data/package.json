@@ -1,0 +1,52 @@
+{
+  "name": "process-data-lambda",
+  "version": "1.0.0",
+  "description": "Lambda function for data processing, cleaning, and error reporting",
+  "main": "dist/index.js",
+  "type": "commonjs",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "clean": "rm -rf dist .turbo && pnpm store prune",
+    "clean:build": "pnpm run clean && rm -rf dist process-data.js",
+    "clean:hard": "pnpm run clean && rm -rf dist node_modules package-lock.json .tmp .turbo",
+    "build:lambda": "esbuild src/index.ts --outfile=process-data.js --bundle --minify --platform=node --target=es2020",
+    "build": "pnpm exec tsx _scripts/build.ts",
+    "build:clean": "pnpm run clean && pnpm exec tsx _scripts/build.ts",
+    "build:watch": "pnpm run clean && pnpm exec tsx _scripts/build.ts --watch",
+    "dev:kill-port": "PORT=$(grep -E '^PORT=' .env 2>/dev/null | cut -d'=' -f2 || echo '5002') && echo \"Checking port $PORT...\" && (lsof -ti:$PORT | xargs kill -9 2>/dev/null || echo \"No process found on port $PORT\") && pnpm run build:watch",
+    "dev": "pnpm run build:watch",
+    "serve": "node process-data.js"
+  },
+  "dependencies": {
+    "common-library": "workspace:*",
+    "cors": "^2.8.5",
+    "dictionary-en-us": "^1.0.0",
+    "dotenv": "^17.2.3",
+    "express": "^4.21.2",
+    "fast-levenshtein": "^3.0.0",
+    "nodemailer": "^7.0.11",
+    "nspell": "^2.1.0",
+    "pg": "^8.16.3",
+    "xlsx": "^0.18.5",
+    "pg-hstore": "^2.3.4",
+		"@aws-sdk/client-s3": "^3.913.0",
+		"@vendia/serverless-express": "^4.12.6",
+		"body-parser": "^1.20.3",
+		"npm": "^11.4.2"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/fast-levenshtein": "^0.0.1",
+    "@types/node": "^22.10.2",
+    "@types/nodemailer": "^7.0.2",
+    "@types/nspell": "^2.0.0",
+    "concurrently": "^9.1.2",
+    "esbuild": "^0.25.0",
+    "ts-node": "^10.9.2",
+    "tsx": "^4.20.6",
+    "typescript": "^5.8.2"
+  }
+}

@@ -1,0 +1,50 @@
+:root {
+  font-family: 'Montserrat' !important;
+  font-weight: 400;
+}
+
+body {
+  margin: 0;
+  background-color: #fff;
+}
+
+/* Hide Ant Design table measure row (blank row used for column width calculation) */
+.ant-table-measure-row {
+  display: none !important;
+}
+
+/* Enable horizontal scrolling for all Ant Design tables */
+.ant-table-container {
+  overflow-x: auto;
+}
+
+.ant-table-body {
+  overflow-x: auto;
+}
+
+.ant-typography,
+.ant-divider-inner-text,
+.ant-notification,
+.ant-modal-confirm-title,
+.ant-modal-confirm-content,
+.ant-select-item,
+table,
+div,
+button,
+input,
+a,
+li,
+p,
+span,
+footer,
+header {
+  font-family: 'Montserrat' !important;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.5;
+  text-transform: none;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  text-wrap: wrap;
+  text-overflow: ellipsis;
+}

@@ -1,0 +1,18 @@
+packages:
+  - backend
+  - frontend
+  - common-library
+  - lambdas/process-data
+
+ignoredBuiltDependencies:
+  - '@parcel/watcher'
+  - '@scarf/scarf'
+  - '@swc/core'
+  - aws-sdk
+  - esbuild
+
+overrides:
+  glob@>=10.2.0 <10.5.0: '>=10.5.0'
+  object-path@<0.11.5: '>=0.11.5'
+  object-path@<0.11.6: '>=0.11.6'
+  object-path@<0.11.8: '>=0.11.8'

@@ -1,0 +1,112 @@
+.crm-recent-searches {
+    &__main-title {
+      margin: 0 0 25px 0 !important;
+      text-align: left;
+      font-weight: 700 !important;
+      font-size: 1.6rem !important;
+    }
+  
+    /* Card */
+    &__card {
+      width: 100%;
+      text-align: left;
+      border: none !important;
+      box-shadow: none !important;
+      background: transparent;
+    }
+  
+    /* Table wrapper */
+    &__table {
+      width: 100%;
+      background-color: #ffffff;
+      border-radius: 10px;
+      overflow: hidden; /* 🔑 clips blue line */
+      border: none !important;
+  
+      /* Shadow: left, right, bottom ONLY */
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
+  
+      /* 🔥 Kill ALL AntD blue focus / borders */
+      :where(.ant-table-wrapper),
+      :where(.ant-table),
+      :where(.ant-table-container),
+      :where(.ant-table-content),
+      :where(.ant-table-body) {
+        border: none !important;
+        outline: none !important;
+        box-shadow: none !important;
+      }
+  
+      /* 🔥 Kill pseudo-elements causing right blue line */
+      :where(.ant-table-wrapper)::before,
+      :where(.ant-table-wrapper)::after,
+      :where(.ant-table-container)::before,
+      :where(.ant-table-container)::after {
+        display: none !important;
+        content: none !important;
+      }
+  
+      /* Header */
+      .ant-table-thead > tr > th {
+        background-color: #ffffff !important;
+        font-weight: 600;
+        color: #374151;
+        padding: 18px 16px;
+        text-align: left !important;
+        white-space: nowrap;
+  
+        border-bottom: 1px solid #e5e7eb !important;
+        border-right: 1px solid #f0f0f0 !important;
+      }
+  
+      .ant-table-thead > tr > th:last-child {
+        border-right: none !important;
+      }
+  
+      /* Body */
+      .ant-table-tbody > tr {
+        background-color: #ffffff;
+  
+        &:hover {
+          background-color: #ffffff !important;
+        }
+  
+        > td {
+          color: #374151;
+          padding: 14px 16px;
+          white-space: nowrap;
+          text-align: left !important;
+  
+          border-bottom: 1px solid #e5e7eb !important;
+          border-right: 1px solid #f0f0f0 !important;
+        }
+  
+        > td:last-child {
+          border-right: none !important;
+        }
+      }
+  
+      /* Remove last row bottom border */
+      .ant-table-tbody > tr:last-child > td {
+        border-bottom: none !important;
+      }
+    }
+  
+    /* Links */
+    &__search-link {
+      color: #1890ff;
+      font-weight: 500;
+      text-decoration: none;
+  
+      &:hover {
+        color: #40a9ff;
+        text-decoration: underline;
+      }
+    }
+  
+    &__search-type {
+      color: #374151;
+      font-weight: 500;
+    }
+  }
+  

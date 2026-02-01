@@ -1,0 +1,506 @@
+# RegSurance Project - Cursor Context Rules
+
+## Project Scope
+These rules apply to the following directories in the RegSurance project:
+- `lambdas/data-cleaner/` - Data cleaning lambda service
+- `lambdas/error-generator/` - Error generation lambda service
+- `backend/` - Main backend API service
+- `frontend/` - React frontend application
+- `common-library/` - Shared utilities and services
+
+## Data Cleaner Lambda (lambdas/data-cleaner/)
+
+### Project Overview
+This is a data cleaning lambda for the RegSurance project that processes Excel files with packaging data. The system centralizes email templates, mail services, S3 operations, and data processing logic into a `common-library` for better maintainability.
+
+### Current Architecture
+
+#### Centralized Services (common-library)
+- **Email Templates**: `/common-library/emailTemplates/` - Centralized HTML email templates
+- **Email Service**: `/common-library/emailService/` - Nodemailer service with modular processors
+- **S3 Service**: `/common-library/helpers/s3Service.ts` - AWS S3 upload/download/delete operations
+- **Dictionary Mapping**: `/common-library/helpers/dictionaryMapping/` - Data normalization dictionaries
+
+#### Data Cleaner Lambda Structure
+- **Location**: `/lambdas/data-cleaner/`
+- **Main Route**: `/src/routes/cleanup-data.ts` - Handles Excel file processing
+- **Helpers**: `/src/helpers/` - Processing logic and utilities
+
+### Data Processing System
+
+#### Header Mapping (`/helpers/headerMapping.ts`)
+- **Purpose**: Maps raw Excel headers to standardized field names
+- **Functions**: 
+  - `createStructuredHeaderMapping()` - Creates detailed mapping with original/refined names
+  - `replaceHeaderValues()` - Replaces headers with standardized display names
+  - `getDisplayNameForField()` - Maps standardized fields to display names
+
+#### Data Mapping (`/helpers/dataMapping.ts`)
+- **Purpose**: Processes data row by row and column by column
+- **Input**: Array of objects `[{}, {}]`
+- **Output**: Processed data with info/warnings/errors categorized
+- **Order**: info first, then warnings, then errors
+
+#### Column Processors (`/helpers/processors/`)
+Each column has its own processor file following the pattern:
+
+##### 1. SKU Code (`processSKUCode.ts`)
+- **Dictionary**: Maps variations like `'SKU0001'` → `'0001'`
+- **Regex**: `/[^0-9]/g` - Extract only numeric characters
+- **Output**: Numeric-only SKU codes
+
+##### 2. Product Name (`processProductName.ts`)
+- **Dictionary**: Maps variations like `'Product 001'` → `'Product001'`
+- **Regex**: `/[^a-zA-Z0-9]/g` - Keep only alphanumeric
+- **Output**: Alphanumeric-only, first letter capitalized
+
+##### 3. Packaging Assembly ID (`processPackagingAssemblyId.ts`)
+- **Dictionary**: Maps variations like `'asm006'` → `'ASM006'`
+- **Regex**: `/[^a-zA-Z0-9]/g` - Keep only alphanumeric
+- **Output**: Uppercase alphanumeric format
+
+##### 4. Component Name (`processComponentName.ts`)
+- **Dictionary**: Maps variations like `'flip top'` → `'Cap'`, `'cover'` → `'Cap'`
+- **Regex**: `/[^a-zA-Z]/g` - Keep only alphabetic characters
+- **Spell Correction**: Uses nspell + levenshtein for grammar correction (pmp → pump, lbl → label)
+- **Output**: First character capitalized, alphabetic only
+
+##### 5. Component Count (`processComponentCount.ts`)
+- **Dictionary**: Maps number words like `'three'` → `'3'`, `'four'` → `'4'`
+- **Regex**: `/[^0-9.]/g` - Keep only digits and decimal point
+- **Spell Correction**: Uses nspell + levenshtein for number word typos (thee → three → 3)
+- **Floor/Ceiling Logic**: < 0.5 → floor, ≥ 0.5 → ceiling
+- **Special Values**: `'n/a'`, `'null'`, `'missing'` → `'-'`
+- **Output**: Numeric string with floor/ceiling applied
+
+##### 6. Material Category (`processMaterialCategory.ts`)
+- **Dictionary**: Maps variations like `'plastic'` → `'Plastic'`, `'metal'` → `'Metal'`
+- **Wildcard Replacements**: Custom mappings like `'asr'` → `'some value'`, `'comp'` → `'Composite'`
+- **Regex**: `/[^a-zA-Z]/g` - Remove numbers and spaces, keep only alphabetic
+- **Heavy Spell Correction**: Primary method using nspell + levenshtein (distance ≤ 3)
+- **Case-Insensitive**: Handles `'PLASTIC'`, `'Plastic'`, `'plastic'` all the same
+- **Output**: Capitalized material names with spell correction
+
+##### 7. Material Subtype (`processMaterialSubtype.ts`)
+- **Dictionary**: Maps variations like 'al'/'alu'/'aluminum' → 'Aluminium', 'pp' → 'PP', 'pete'/'pet' → 'PET', 'hdpe' → 'PE-HD', 'ldpe' → 'PE-LD'
+- **Wildcard Replacements**: Chemical formula style conversions (e.g., HDPE → PE-HD)
+- **Regex**: `/[^a-zA-Z-]/g` - Allow letters and hyphens (e.g., keep `PE-LD`)
+- **Capitalization Rule**: Capitalize each hyphen-separated segment (e.g., `paper-rigid` → `Paper-Rigid`)
+- **Spell Correction**: nspell + levenshtein as fallback
+- **Output**: Properly formatted subtype with dictionary normalization
+
+##### 8. Component Weight (g) (`processComponentWeight.ts`)
+- **Goal**: Normalize any weight input to grams as a numeric string
+- **Rules**:
+  - Treat negatives as 0 (e.g., '-10' → '0')
+  - Replace decimal comma with dot (e.g., '151,92' → '151.92')
+  - Extract only the first numeric token to avoid counts/noise (e.g., '39.31 g total for 2 labels' → '39.31')
+  - Strip units/symbols and other non-numeric chars (keeps '.')
+  - Convert kg to g (e.g., '0.152kg' → '152')
+  - Preserve grams (e.g., '151.92 g' → '151.92', '152grams' → '152')
+- **Logging**:
+  - Before/after for comma replacement and stripping characters
+  - kg→g conversion message
+  - Grams interpretation: "value interpreted from '<before>' -> '<after>'"
+  - Negative handling message
+- **Output**: Numeric grams string (integer or decimal)
+
+##### 9. Weight Unit (`processWeightUnit.ts`)
+- **Goal**: Normalize any unit input to `g`
+- **Rules**:
+  - Accepts variants like `G`, `g`, `gram`, `grams`, `kg`, `Kg`, etc.
+  - Empty/special values resolve to `g` with info logs
+  - Always outputs `g` irrespective of input
+- **Logging**:
+  - Normalization message with before/after when not already `g`
+  - "kept as 'g'" when already correct
+- **Output**: Literal `g`
+
+##### 10. Packaging Level (`processPackagingLevel.ts`)
+- **Dictionary**: Maps variations like `'primary'`, `'p'`, `'1'`, `'consumer unit'` → `'Primary'`
+- **Dictionary**: Maps `'sec'`, `'secondary'`, `'2'` → `'Secondary'`
+- **Dictionary**: Maps `'tertiary'`, `'shipper'`, `'3'` → `'Tertiary'`
+- **Regex**: `/[^a-zA-Z0-9\s]/g` - Keep alphanumeric and spaces, remove special characters
+- **Output**: Standardized packaging level names (Primary/Secondary/Tertiary)
+
+##### 11. Flexible Plastic (`processFlexiblePlastic.ts`)
+- **Dictionary**: Maps `'soft'`, `'film'`, `'y'`, `'yes'`, `'true'` → `'Yes'`
+- **Dictionary**: Maps `'rigid'`, `'no'`, `'n'`, `'false'` → `'No'`
+- **Regex**: `/[^a-zA-Z0-9]/g` - Keep alphanumeric, remove special characters and spaces
+- **Output**: Yes/No values for flexible plastic classification
+
+##### 12. Component Colour (`processComponentColour.ts`)
+- **Dictionary**: Maps `'clear'`, `'transparent'`, `'no color added'` → `'Clear/Transparent'`
+- **Dictionary**: Maps `'white'`, `'light pale or pale plastic'`, `'pale'`, `'light'` → `'Light Coloured'`
+- **Dictionary**: Maps `'blk'`, `'black'`, `'carbon black'`, `'dark'` → `'Dark coloured'`
+- **Pattern Detection**: Detects descriptive text like `'dark or any other colour than white or pale'` → `'Dark coloured'`
+- **Regex**: `/[^a-zA-Z0-9\s]/g` - Keep alphanumeric and spaces, remove special characters
+- **Output**: Categorized color classifications (Clear/Transparent, Light Coloured, Dark coloured)
+
+##### 13. Post-Consumer Recycled Content (%) (`processPCRContentPct.ts`)
+- **Mathematical Processor**: Extracts and normalizes percentage values
+- **Input Formats**: Handles `'25%'`, `'0.25'`, `'25 pct'`, `'~ 25'`, `'>30'`, `'N/A'`
+- **Decimal Handling**: Keeps decimals as-is (0.25 → 0.25, not 25)
+- **Percentage Handling**: Removes % symbol (25% → 25)
+- **Range Validation**: Caps values at 0-100 range
+- **Regex**: `/[^0-9.]/g` - Extract only digits and decimal point
+- **Output**: Numeric string within 0-100 range
+
+##### 14. Recycled Content Certification (EN 15343) (`processRecycledContentCert.ts`)
+- **Dictionary**: Maps `'yes'`, `'y'`, `'available'`, `'true'` → `'Yes'`
+- **Dictionary**: Maps `'no'`, `'n'`, `'pending'`, `'false'` → `'No'`
+- **Regex Detection**: Detects EN15343 patterns (case-insensitive)
+  - `'EN15343'`, `'en15343'`, `'EN-15343'`, `'EN 15343'` → `'Yes'`
+- **Regex**: `/[^a-zA-Z0-9]/g` - Keep alphanumeric, remove special characters
+- **Change Detection**: Only logs when there's an actual transformation
+- **Output**: Yes/No values for certification status
+
+##### 15. Contact with Dangerous Goods (Yes/No) (`processContactWithDG.ts`)
+- **Dictionary**: Maps `'yes'`, `'y'`, `'true'` → `'Yes'`
+- **Dictionary**: Maps `'no'`, `'n'`, `'false'` → `'No'`
+- **Pattern Detection**: Detects dangerous goods indicators (case-insensitive)
+  - `'DG yes'`, `'dg yes'`, `'DGYES'` → `'Yes'` (DG + yes pattern)
+  - `'ADR'`, `'adr'` → `'Yes'` (ADR regulation)
+  - `'hazardous'`, `'HAZARDOUS'` → `'Yes'` (hazardous keyword)
+  - `'dangerous'`, `'DANGEROUS'` → `'Yes'` (dangerous keyword)
+  - `'hazard'`, `'HAZARD'` → `'Yes'` (hazard keyword)
+- **Regex**: `/[^a-zA-Z0-9\s]/g` - Keep alphanumeric and spaces, remove special characters
+- **Change Detection**: Only logs when there's an actual transformation
+- **Output**: Yes/No values for dangerous goods contact
+
+##### 16. Packaging Format (`processPackagingFormat.ts`)
+- **Dictionary**: Maps `'cap'`, `'flip-top'`, `'top'` → `'Closure'`
+- **Dictionary**: Maps `'pump'`, `'trigger'` → `'Dispenser'`
+- **Dictionary**: Maps `'tin'`, `'canister'` → `'Can'`
+- **Dictionary**: Maps `'shipper'` → `'Box (corrugated)'`
+- **Dictionary**: Maps `'polybag'` → `'Bag'`
+- **Dictionary**: Maps `'sleeve'` → `'Sleeve'`
+- **Dictionary**: Maps `'wrap'` → `'Wrap (shrink/stretch)'`
+- **Regex**: `/[^a-zA-Z0-9\s-]/g` - Keep alphanumeric, spaces, and hyphens, remove special characters
+- **Change Detection**: Only logs when there's an actual transformation
+- **Output**: Standardized packaging format categories
+
+##### 17. SVHC Presence (Yes/No) (`processSVHCPresence.ts`)
+- **Dictionary**: Maps `'yes'`, `'y'`, `'true'` → `'Yes'`; `'no'`, `'n'`, `'false'` → `'No'`
+- **Pattern Detection**: Detects `'SVHC'`, `'candidate'`, and percentage tokens like `'0.05%'` → `'Yes'`
+- **Regex**: `/[^a-zA-Z0-9\s.%]/g`
+- **Output**: Yes/No values; special empties map to `-`
+
+##### 18. SVHC Concentration (% w/w) (`processSVHCConcentration.ts`)
+- **Goal**: Extract numeric value without applying percent math
+- **Rules**: replace comma with dot; strip `%`, `<`, `>`; empties → `0`
+- **Regex**: `/[^0-9.]/g`
+- **Output**: Numeric string (e.g., `0.05`)
+
+##### 19. Recyclability Performance Grade (`processRecyclabilityGrade.ts`)
+- **Dictionary**: `'a'` → `A`, `'a+'` → `A`, `'b (italy)'` → `B`, `'unknown'` → `''`
+- **Regex**: `/[^a-zA-Z0-9\s()+]/g`
+- **Output**: Standardized grade
+
+##### 20. Reusable Packaging (Yes/No) (`processReusablePackaging.ts`)
+- **Dictionary**: `'returnable'`, `'multi-use'`, `'y'`, `'yes'`, `'true'` → `Yes`; `'n'`, `'no'`, `'false'` → `No`
+- **Regex**: `/[^a-zA-Z0-9\s-]/g`
+- **Output**: Yes/No classification
+
+##### 21. Food Contact Safe (Yes/No) (`processFoodContactSafe.ts`)
+- **Dictionary**: `'fc'`, `'compliant'`, `'y'`, `'yes'`, `'true'` → `Yes`; `'no'`, `'n'`, `'false'`, `'pending'` → `No`
+- **Regex Detection**: Detects `EU 10/2011`
+- **Regex**: `/[^a-zA-Z0-9\s\/]/g`
+- **Output**: Yes/No classification
+
+##### 22. Cosmetics Contact Safe (Yes/No) (`processCosmeticsContactSafe.ts`)
+- **Dictionary**: `'cosmetics ok'`, `'y'`, `'yes'`, `'true'` → `Yes`; `'n'`, `'no'`, `'false'` → `No`
+- **Regex Detection**: Detects `Reg 1223/2009`
+- **Regex**: `/[^a-zA-Z0-9\s\/]/g`
+- **Output**: Yes/No classification
+
+##### 23. PFAS Concern (Yes/No/Unknown) (`processPFASConcern.ts`)
+- **Dictionary**: Maps `'pfas-free'` → `'No'`, `'unknown'` → `'Unknown'`, `'N'` → `'No'`, `'NA'` → `'Unknown'`, `'suspected'` → `'Yes'`
+- **Output**: Yes/No/Unknown classification
+
+##### 24. Material Country of Origin (`processMaterialCountryOfOrigin.ts`)
+- **Country Mappings**: Uses `countryMapper.ts` for country name/code standardization
+- **Examples**: 'Germany', 'DEU', 'de', 'Made in Germany' → 'DE'; 'EU' → ''
+- **Output**: ISO country codes
+
+##### 25. Composite Material 1 (Primary) (`processCompositeMaterial1.ts`)
+- **Chemical Mappings**: Uses `chemicalMapper.ts` for polymer/plastic standardization
+- **Material Mappings**: Uses `materialMapper.ts` for non-chemical materials
+- **Examples**: 'plastic' → 'Plastic', 'pp' → 'PP', 'poly propylene' → 'PP', 'Paper-Cardboard' → 'Paper', 'glass' → 'Glass'
+- **Output**: Standardized material names
+
+##### 26. UN Certification (Yes/No) (`processUNCertified.ts`)
+- **Dictionary**: Maps `'UN'`, `'Y'`, `'certified'` → `'Yes'`; `'No'` → `'No'`
+- **Pattern Detection**: Detects UN patterns like `UN 4G/Y30/S` → `'Yes'`
+- **Output**: Yes/No classification
+
+##### 27. Composite Material 1 (%) (`processCompositeMaterial1Pct.ts`)
+- **Percentage Processing**: Same logic as `processPCRContentPct.ts`
+- **Special Rule**: Values >100% treated as empty and logged as **errors**
+- **Output**: Numeric string within 0-100 range
+
+##### 28. Composite Material 2 (%) (`processCompositeMaterial2Pct.ts`)
+- **Percentage Processing**: Same logic as `processCompositeMaterial1Pct.ts`
+- **Special Rule**: Values >100% treated as empty and logged as **errors**
+- **Output**: Numeric string within 0-100 range
+
+##### 29. Composite Material 3 (%) (`processCompositeMaterial3Pct.ts`)
+- **Percentage Processing**: Same logic as `processCompositeMaterial1Pct.ts`
+- **Special Rule**: Values >100% treated as empty and logged as **errors**
+- **Output**: Numeric string within 0-100 range
+
+##### 30. Composite Material 2 (`processCompositeMaterial2.ts`)
+- **Chemical Mappings**: Uses `chemicalMapper.ts` for polymer/plastic standardization
+- **Material Mappings**: Uses `materialMapper.ts` for non-chemical materials
+- **Examples**: `PE-LD`, `ldpe` → `PE-LD`
+- **Output**: Standardized material names
+
+##### 31. Composite Material 3 (`processCompositeMaterial3.ts`)
+- **Chemical Mappings**: Uses `chemicalMapper.ts` for polymer/plastic standardization
+- **Material Mappings**: Uses `materialMapper.ts` for non-chemical materials
+- **Examples**: `Cardboard`, `paperboard` → `Cardboard`
+- **Output**: Standardized material names
+
+##### 32. Legacy Reference Code (`processLegacyCode.ts`)
+- **Regex Cleaning**: Standardizes legacy codes to `LG-XXXX` format
+- **Examples**: `lg-6728`, `LG 6728`, `LEGACY#6728` → `LG-6728`
+- **Regex**: `/[^a-zA-Z0-9-]/g` - Keep alphanumeric and hyphens
+- **Output**: Standardized legacy codes
+
+##### 33. Data Reviewer (`processDataReviewer.ts`)
+- **Name Cleaning**: Removes special characters and numbers, capitalizes words
+- **Examples**: `priya` → `Priya`, `PRIYA` → `Priya`, `Priya S.` → `Priya S.`
+- **Regex**: `/[^a-zA-Z\s]/g` - Keep letters and spaces only
+- **Empty Values**: Logged as **errors** (not info)
+- **Output**: Clean, capitalized names
+
+##### 34. Data Flag (`processDataFlag.ts`)
+- **Dictionary**: Maps `'0'` → `'0'`, `'1'` → `'1'`, `'ok'` → `'OK'`
+- **Dictionary**: Maps `'err'` → `'REVIEW'`, `'check'` → `'REVIEW'`, `'!'` → `'REVIEW'`
+- **Regex**: `/[^a-zA-Z0-9\s!]/g` - Keep alphanumeric characters, spaces, and special characters like !
+- **Empty Values**: Default to `'-'` and logged as **errors**
+- **Unknown Values**: Treated as `'REVIEW'` with warning
+- **Output**: Standardized data flag values (0, 1, OK, REVIEW)
+
+### Global Configuration System
+```javascript
+// Centralized special values (lowercase only for case-insensitive comparison)
+SPECIAL_EMPTY_VALUES = [
+  'n/a', 'na', 'null', 'undefined', '', ' ', 'none', 'empty', 'blank', 'missing', 'unknown'
+];
+
+// Centralized empty value configuration (function-based for field names)
+EMPTY_VALUE_CONFIG = {
+  DEFAULT_VALUE: '-',
+  MESSAGES: {
+    EMPTY: (fieldName) => `${fieldName} is empty, defaulting to -`,
+    EMPTY_AFTER_TRIMMING: (fieldName) => `${fieldName} is empty after trimming, defaulting to -`,
+    SPECIAL_VALUE: (fieldName, value) => `${fieldName} treated as empty for special value: '${value}'`
+  }
+};
+```
+
+### Dictionary System (`/helpers/dictionaryMapping/dictionaryMapping.ts`)
+```javascript
+MAPPING_DICTIONARY = {
+  sku: { 'SKU0001': '0001', 'sku-0001': '0001', ... },
+  product_name: { 'Product 001': 'Product001', ... },
+  packaging_assembly_id: { 'asm006': 'ASM006', 'ASM-006': 'ASM006', ... },
+  component_name: { 'flip top': 'Cap', 'cover': 'Cap', ... },
+  component_count: { 'zero': '0', 'one': '1', 'two': '2', 'three': '3', ... },
+  material_category: { 'comp': 'Composite', 'soda lime glass': 'Glass', ... },
+  material_subtype: { 'al': 'Aluminium', 'pp': 'PP', 'pete': 'PET', 'hdpe': 'PE-HD', 'ldpe': 'PE-LD', ... },
+  packaging_level: { 'primary': 'Primary', 'p': 'Primary', '1': 'Primary', 'consumer unit': 'Primary', 'sec': 'Secondary', 'secondary': 'Secondary', '2': 'Secondary', 'tertiary': 'Tertiary', 'shipper': 'Tertiary', '3': 'Tertiary' },
+  is_flexible_plastic: { 'soft': 'Yes', 'film': 'Yes', 'rigid': 'No', 'y': 'Yes', 'yes': 'Yes', 'true': 'Yes', 'no': 'No', 'n': 'No', 'false': 'No' },
+  component_colour: { 'clear': 'Clear/Transparent', 'transparent': 'Clear/Transparent', 'no color added': 'Clear/Transparent', 'white': 'Light Coloured', 'light pale or pale plastic': 'Light Coloured', 'pale': 'Light Coloured', 'light': 'Light Coloured', 'blk': 'Dark coloured', 'black': 'Dark coloured', 'carbon black': 'Dark coloured', 'dark': 'Dark coloured' },
+  pcr_content_pct: { /* Mathematical processor - no dictionary mapping */ },
+  recycled_content_cert_en15343: { 'yes': 'Yes', 'no': 'No', 'available': 'Yes', 'pending': 'No', 'y': 'Yes', 'n': 'No', 'true': 'Yes', 'false': 'No' },
+  contact_with_dg: { 'yes': 'Yes', 'no': 'No', 'y': 'Yes', 'n': 'No', 'true': 'Yes', 'false': 'No', 'hazardous': 'Yes' },
+  packaging_format: { 'cap': 'Closure', 'flip-top': 'Closure', 'top': 'Closure', 'pump': 'Dispenser', 'trigger': 'Dispenser', 'tin': 'Can', 'canister': 'Can', 'shipper': 'Box (corrugated)', 'polybag': 'Bag', 'sleeve': 'Sleeve', 'wrap': 'Wrap (shrink/stretch)' },
+  svhc_presence: { 'yes': 'Yes', 'no': 'No', 'y': 'Yes', 'n': 'No', 'true': 'Yes', 'false': 'No', 'svhc': 'Yes', 'candidate': 'Yes' },
+  svhc_concentration_pct: { /* Mathematical processor - no dictionary mapping */ },
+  recyclability_grade: { 'a': 'A', 'a+': 'A', 'b (italy)': 'B', 'unknown': '' },
+  is_reusable: { 'yes': 'Yes', 'no': 'No', 'y': 'Yes', 'n': 'No', 'true': 'Yes', 'false': 'No', 'returnable': 'Yes', 'multi-use': 'Yes' },
+  food_contact_safe: { 'yes': 'Yes', 'no': 'No', 'y': 'Yes', 'n': 'No', 'true': 'Yes', 'false': 'No', 'fc': 'Yes', 'compliant': 'Yes', 'pending': 'No' },
+  cosmetics_contact_safe: { 'yes': 'Yes', 'no': 'No', 'y': 'Yes', 'n': 'No', 'true': 'Yes', 'false': 'No', 'cosmetics ok': 'Yes' },
+  data_flag: { '0': '0', '1': '1', 'ok': 'OK', 'err': 'REVIEW', 'check': 'REVIEW', '!': 'REVIEW' }
+}
+
+PROCESSING_REGEX = {
+  sku: { pattern: /[^0-9]/g, replacement: '' },
+  product_name: { pattern: /[^a-zA-Z0-9]/g, replacement: '' },
+  packaging_assembly_id: { pattern: /[^a-zA-Z0-9]/g, replacement: '' },
+  component_name: { pattern: /[^a-zA-Z]/g, replacement: '' },
+  component_count: { pattern: /[^0-9.]/g, replacement: '' },
+  material_category: { pattern: /[^a-zA-Z]/g, replacement: '' },
+  material_subtype: { pattern: /[^a-zA-Z-]/g, replacement: '' },
+  component_weight_g: { pattern: /[^0-9.]/g, replacement: '' },
+  weight_unit: { pattern: /[^a-zA-Z]/g, replacement: '' },
+  packaging_level: { pattern: /[^a-zA-Z0-9\s]/g, replacement: '' },
+  is_flexible_plastic: { pattern: /[^a-zA-Z0-9]/g, replacement: '' },
+  component_colour: { pattern: /[^a-zA-Z0-9\s]/g, replacement: '' },
+  pcr_content_pct: { pattern: /[^0-9.]/g, replacement: '' },
+  recycled_content_cert_en15343: { pattern: /[^a-zA-Z0-9]/g, replacement: '' },
+  contact_with_dg: { pattern: /[^a-zA-Z0-9\s]/g, replacement: '' },
+  packaging_format: { pattern: /[^a-zA-Z0-9\s-]/g, replacement: '' },
+  svhc_presence: { pattern: /[^a-zA-Z0-9\s.%]/g, replacement: '' },
+  svhc_concentration_pct: { pattern: /[^0-9.]/g, replacement: '' },
+  recyclability_grade: { pattern: /[^a-zA-Z0-9\s()+]/g, replacement: '' },
+  is_reusable: { pattern: /[^a-zA-Z0-9\s-]/g, replacement: '' },
+  food_contact_safe: { pattern: /[^a-zA-Z0-9\s\/]/g, replacement: '' },
+  cosmetics_contact_safe: { pattern: /[^a-zA-Z0-9\s\/]/g, replacement: '' },
+  data_flag: { pattern: /[^a-zA-Z0-9\s!]/g, replacement: '' }
+}
+```
+
+### Processing Workflow
+1. **Header Mapping**: Raw headers → Standardized field names
+2. **Empty Value Check**: Global `SPECIAL_EMPTY_VALUES` → `'-'` (early return)
+3. **Data Processing**: Row by row, column by column processing
+4. **Dictionary Lookup**: Check exact matches first
+5. **Spell Correction**: nspell + levenshtein for typos (where applicable)
+6. **Regex Processing**: Clean data using regex patterns
+7. **Floor/Ceiling**: Apply mathematical rounding (for numeric fields)
+8. **Output Categorization**: info/warnings/errors
+
+### Key Learning Points
+
+#### Global Configuration System
+- **Centralized Management**: All empty value handling in one place
+- **Case-Insensitive**: All special values stored in lowercase
+- **Consistent Messages**: Standardized info messages across processors
+- **Easy Maintenance**: Change default value or messages globally
+
+#### Display Name Integration
+- **Human-Readable Messages**: Uses display names like "Product SKU" instead of "product_sku"
+- **Header Mapping**: `getDisplayNameForField()` maps technical names to display names
+- **User-Friendly**: Messages show "Material Category is empty" instead of "material_category is empty"
+- **Consistent**: Same display names used in UI and processing messages
+
+#### Field Mapping Critical
+- **Header Mapping**: `'number of packaging components'` → `'components_count'`
+- **Processor Mapping**: `'components_count'` → `'processComponentCount'`
+- **Must Match**: Field names in header mapping and processor mapping must align
+- **Debug Tip**: If processor not called, check field name mismatch
+
+#### Spell Correction Strategy
+- **Smart Application**: Only for short words (≤6 chars) or likely abbreviations
+- **Dictionary Validation**: Only apply corrections that exist in our dictionary
+- **Distance Threshold**: Only corrections with levenshtein distance ≤ 2
+- **Graceful Fallback**: If spell checking fails, continue with original value
+
+#### Empty Value Handling Evolution
+- **Before**: Each processor had different empty value logic
+- **After**: Centralized `SPECIAL_EMPTY_VALUES` and `EMPTY_VALUE_CONFIG`
+- **Benefits**: Consistent behavior, easy maintenance, single source of truth
+- **Implementation**: All processors now use same empty value detection
+
+### Message Categories
+- **INFO** 🟢: Successful processing operations
+- **WARNINGS** 🟡: Issues that need attention (e.g., no processor for column)
+- **ERRORS** 🔴: Processing failures (e.g., missing data, invalid characters)
+
+### File Structure Pattern for New Columns
+When adding a new column processor:
+
+1. **Create Processor**: `/helpers/processors/process[ColumnName].ts`
+2. **Export**: Add to `/helpers/processors/index.ts`
+3. **Import**: Add to `/helpers/dataMapping.ts`
+4. **Map**: Add to `processorMap` in `dataMapping.ts`
+5. **Switch**: Add case in `processColumnData` switch statement
+6. **Dictionary**: Add to `MAPPING_DICTIONARY` in `dictionaryMapping.ts`
+7. **Regex**: Add to `PROCESSING_REGEX` in `dictionaryMapping.ts`
+
+### Current Status
+- ✅ Email templates centralized
+- ✅ Mail service centralized  
+- ✅ S3 service centralized
+- ✅ Header mapping system implemented
+- ✅ Data processing pipeline implemented
+- ✅ Global configuration system implemented
+- ✅ Function-based messages implemented
+- ✅ Display name integration implemented
+- ✅ All 34 column processors implemented
+- ✅ Chemical and material mappers centralized
+- ✅ Country mapper centralized
+- ✅ Percentage processors with >100% error handling
+- ✅ Pattern detection for certifications and regulations
+- ✅ Spell correction with nspell and levenshtein
+- ✅ Legacy code standardization
+- ✅ Data reviewer name cleaning
+- ✅ Empty value handling with error logging
+
+### Integration Points
+- All processors are exported from `src/helpers/processors/index.ts`
+- All processors are imported in `src/helpers/dataMapping.ts`
+- Processor mapping is defined in `getColumnProcessor()` function
+- Switch statement in `processColumnData()` handles all processor cases
+- Display names are retrieved using `getDisplayNameForField()` from `headerMapping.ts`
+
+### Build & Development
+- Uses TypeScript with strict type checking
+- Build command: `pnpm run build`
+- Development command: `pnpm run dev`
+- All processors must pass TypeScript compilation
+- Follows established patterns for consistency and maintainability
+
+## Common Library (common-library/)
+
+### Shared Services
+- **Email Templates**: Centralized HTML email templates
+- **Email Service**: Nodemailer-based email sending service
+- **S3 Service**: AWS S3 file upload/download/delete operations
+- **Database Config**: PostgreSQL and MongoDB configurations
+- **Environment Config**: Centralized environment variable management
+
+### Key Files
+- `emailTemplates/` - HTML email templates for various notifications
+- `emailService/` - Email sending services (OTP, data cleanup, error reports)
+- `helpers/s3Service.ts` - S3 file operations
+- `config/` - Database and environment configurations
+
+## Backend (backend/)
+
+### API Structure
+- Express.js-based REST API
+- Authentication middleware
+- CORS configuration
+- Rate limiting
+- Error handling
+- File upload endpoints
+
+### Key Features
+- User authentication and OTP verification
+- File upload to S3
+- Database operations with Sequelize
+- Email notifications
+- Data validation
+
+## Frontend (frontend/)
+
+### Technology Stack
+- React with TypeScript
+- Vite build system
+- Modern UI components
+- Responsive design
+- State management
+
+### Key Features
+- User authentication
+- File upload interface
+- Data visualization
+- Form validation
+- API integration
+
+## Error Generator Lambda (lambdas/error-generator/)
+
+### Purpose
+- Generates error reports
+- Sends error notifications
+- Logs system errors
+- Provides error analytics
+
+### Integration
+- Uses common-library for email services
+- Connects to backend for error reporting
+- Generates structured error reports

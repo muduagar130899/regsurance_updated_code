@@ -1,0 +1,715 @@
+# Frontend Development Guidelines
+
+## CSS/SCSS Best Practices
+
+### BEM Pattern Structure
+- **Block**: `.crm-component-name` (main component)
+- **Element**: `.crm-component-name__element-name` (child elements)
+- **Modifier**: `.crm-component-name__element-name--modifier` (variations)
+
+### CSS/SCSS Rules
+1. **NO INLINE STYLES** - Always use CSS classes instead of `style={{}}` props
+2. **BEM Naming**: Use `crm-` prefix for all component classes
+3. **SCSS Structure**: Use nested selectors with `&` for BEM elements
+4. **Component Organization**: Keep component-specific styles in `component-name/index.scss`
+5. **Class Naming**: Use kebab-case for class names (e.g., `search-download-file`)
+6. **Responsive Design**: Use mobile-first approach with SCSS mixins
+7. **Color Variables**: Define colors as SCSS variables in a central file
+8. **Spacing**: Use consistent spacing scale (4px, 8px, 16px, 24px, 32px)
+
+### Example BEM Structure
+```scss
+.crm-search-download-file {
+    // Block styles
+    
+    &__main-title {
+        // Element styles
+    }
+    
+    &__search-container {
+        // Element styles
+        
+        &--loading {
+            // Modifier styles
+        }
+    }
+}
+```
+
+### When to Use Inline Styles
+- Only for dynamic values (colors, dimensions from props)
+- Temporary debugging styles
+- Third-party component overrides that can't be styled via classes
+
+### File Organization
+- Component styles: `src/pages/ComponentName/index.scss`
+- Global styles: `src/index.css`
+- Utility classes: `src/styles/utilities.scss`
+
+### React Component Guidelines
+- Always use `className` prop instead of `style` prop
+- Import SCSS files: `import "./index.scss"`
+- Use semantic class names that describe the element's purpose
+- Group related styles together in SCSS files
+
+### Frontend API Call Conventions
+- **Use axiosInstance**: Always use the centralized `axiosInstance` from `utils/axiosInstance.ts`
+- **Route Paths**: Use relative paths (e.g., `/data/specific-uploads`) - base URL is handled by axiosInstance
+- **Full URLs**: Only use full URLs for file uploads that need FormData (use `import.meta.env.VITE_REACT_APP_API_BASE_URL`)
+- **Naming Consistency**: Match frontend API calls to backend route names exactly
+  - ✅ `/data/specific-uploads` matches backend `GET /specific-uploads`
+  - ✅ `/documents/all-uploads` matches backend `GET /all-uploads`
+  - ✅ `/data/filterItem` matches backend `POST /filterItem`
+- **Error Handling**: Always handle errors in try-catch blocks
+  - Pass raw backend response to `show()`: `show(axiosError.response?.data)`
+  - Use notification constants for frontend-only notifications: `show(DOWNLOAD_NOTIFICATIONS.DOWNLOAD_FAILED)`
+  - Never extract or transform backend responses - let notification component handle it
+  - **Validation Error Handlers**: When using validation functions that require error callbacks, create a handler using notification system:
+    ```typescript
+    const handleValidationError = (title: string, description: string) => {
+      show({ type: "error", heading: title, message: description });
+    };
+    ```
+- **Loading States**: Set loading states before API calls, clear them in finally blocks
+- **Parallel Fetching**: Use `Promise.all()` when fetching from multiple endpoints for better performance
+  - Example: `const [response1, response2, response3] = await Promise.all([axios.get('/endpoint1'), axios.get('/endpoint2'), axios.get('/endpoint3')])`
+
+### Ant Design (antd) UI Framework Requirements
+1. **ALWAYS use Ant Design components** - Use antd UI framework for all new components and UI elements
+2. **Layout Components**:
+   - Use `Row` and `Col` from antd for all layouts (never use legacy div/space patterns)
+   - Always use `gutter` prop on `Row` for spacing: `gutter={[horizontal, vertical]}` (e.g., `gutter={[0, 24]}`)
+   - Use `span` prop on `Col` for column widths (1-24 grid system)
+   - Example: `<Row gutter={[0, 24]}><Col span={24}>Content</Col></Row>`
+3. **Card Component**: Always use antd `Card` component (import from `antd`, not custom Card wrapper)
+4. **No Legacy Patterns**: Do not use `Space` component for vertical layouts, use `Row`/`Col` with gutter instead
+5. **Consistent Spacing**: Use gutter values in multiples of 4px or 8px (16px, 24px, 32px) for consistent spacing
+6. **Form Layouts**: Use `Row`/`Col` with appropriate spans and gutters for form fields and sections
+
+### Ant Design Charts (@ant-design/charts) Requirements
+1. **Chart Library**: Use `@ant-design/charts` for all data visualizations
+2. **Available Charts**: `Pie`, `Bar`, `Rose`, `Sunburst`, `Column`, `Line`, `Area`, etc.
+3. **Official Documentation**: Reference https://ant-design-charts.antgroup.com/ for examples and API documentation
+4. **Key Examples Used**:
+   - **Rose Chart with Labels**: https://ant-design-charts.antgroup.com/en/examples/statistics/rose/#rose-label
+   - **Bar Chart with Interactions**: https://ant-design-charts.antgroup.com/en/examples/case/interactions/#default-selected
+   - **Sunburst Chart**: https://ant-design-charts.antgroup.com/en/examples/statistics/sunburst/#sunburst-label
+5. **Chart Configuration Patterns**:
+   - **Rose Chart**: Requires `xField`, `yField` (or empty string), `colorField`, `innerRadius`, `scale`, `axis`, `label` with `position: "outside"`
+   - **Bar Chart**: Use `xField`, `yField`, `seriesField` for stacked charts, `isStack={true}`, custom `tooltip` with `customContent` for formatting
+   - **Pie Chart**: Use `angleField`, `colorField`, `radius`, `innerRadius`, `label` with `position: "outside"`, disable tooltip if labels show all info
+6. **Chart Container Styling**: Use BEM classes like `crm-dashboard__chart-container--rose`, `crm-dashboard__chart-container--recyclability` for specific chart heights
+7. **Tooltip Customization**: Use `customContent` function for full control over tooltip HTML, or `formatter` for simple formatting
+8. **Label Configuration**: Use `position: "outside"` with `offset` and `connector` styles for labels with connecting lines
+9. **Legend Management**: Set `legend={false}` to hide legends when labels provide all information
+10. **Chart Height**: Set explicit `height` prop on chart components and matching container CSS classes
+
+### SCSS Best Practices
+- Use nested selectors for BEM elements
+- Define variables for colors, spacing, and typography
+- Use mixins for common patterns
+- Keep selectors shallow (max 3 levels deep)
+- Use `&` for pseudo-classes and modifiers
+
+### Code Review Checklist
+- [ ] No inline styles used
+- [ ] BEM pattern followed correctly
+- [ ] Class names are semantic and descriptive
+- [ ] SCSS is properly organized and nested
+- [ ] Responsive design considerations included
+- [ ] Colors and spacing use consistent variables
+- [ ] **Ant Design components used for all UI elements**
+- [ ] **Row/Col with gutter used for layouts (no legacy Space/div patterns)**
+- [ ] **antd Card component used (not custom wrapper)**
+- [ ] **Ant Design Charts used for data visualizations**
+- [ ] **Chart configurations follow established patterns (Rose, Bar, Pie)**
+- [ ] **Parallel API fetching with Promise.all() for multiple endpoints**
+
+## File & Naming Conventions
+
+### File Naming
+- **Backend Routes**: Use kebab-case (`users.js`, `uploads.js`, `dataHandling.js`)
+- **Frontend Components**: Use PascalCase (`ViewUsers.tsx`, `UploadData.tsx`)
+- **Frontend Utilities**: Use camelCase (`axiosInstance.ts`, `dateFormatter.ts`)
+- **SCSS Files**: Use kebab-case (`index.scss`, `upload-data.scss`)
+- **Type Definitions**: Use PascalCase with `.ts` extension (`UserState.ts`, `UploadData.ts`)
+
+### Component Naming
+- **Pages**: Use descriptive PascalCase (`ViewUsers`, `SearchDownload`, `UploadData`)
+- **Components**: Use descriptive PascalCase with purpose (`UserDetails`, `AuthCallback`)
+- **Hooks**: Use camelCase with `use` prefix (`useFetchUserUploads`, `useSaveSelectedView`)
+
+### Variable Naming
+- **Constants**: UPPER_SNAKE_CASE (`VITE_REACT_APP_API_BASE_URL`)
+- **Functions**: camelCase (`getEffectiveUserID`, `sendAccountCreationEmail`)
+- **Components**: PascalCase (`ViewUsers`, `UploadData`)
+- **State Variables**: camelCase with descriptive names (`isLoading`, `selectedFile`, `uploadProgress`)
+
+## Backend Development Guidelines
+
+### Analytics API Pattern
+1. **Separate Endpoints**: Create separate endpoints for different analytics sections (e.g., `/core-kpis`, `/packaging-composition`, `/recyclability-performance`, `/pcr-content-analysis`)
+2. **Shared Helpers**: Use helper functions like `fetchAndProcessComponents()` to avoid code duplication
+3. **Effective User ID**: Always use `getEffectiveUserID()` helper for VIEWER role support
+4. **Response Format**: Always return `{ success: true/false, data: {...}, error: "..." }` structure
+5. **Error Handling**: Provide descriptive error messages and proper HTTP status codes
+6. **Data Calculations**: Round percentages to 2 decimal places using `Math.round((value / total) * 100 * 100) / 100`
+
+### Route Organization & Naming Conventions
+
+#### Route File Structure
+- **Single Responsibility**: Each route file handles one domain (users, uploads, data operations)
+- **Consolidation**: Consolidate related routes into single files to reduce complexity
+- **File Naming**: Use descriptive kebab-case names (`users.js`, `uploads.js`, `dataHandling.js`)
+
+#### Route Naming Patterns
+- **Use descriptive names**: Route names should clearly indicate their purpose
+  - ✅ Good: `/all-uploads`, `/specific-uploads`, `/filterItem`, `/save-selected-view`
+  - ❌ Bad: `/uploads`, `/data`, `/save` (ambiguous)
+- **Database-specific naming**: When routes serve different databases, use clear prefixes
+  - PostgreSQL operations: `/all-uploads` (documents/uploads from PostgreSQL)
+  - MongoDB operations: `/specific-uploads` (processed data from MongoDB)
+  - File operations: `/upload` (file upload to S3)
+- **Action-based naming**: Use verbs for actions, nouns for resources
+  - Actions: `POST /filterItem`, `POST /save-selected-view`
+  - Resources: `GET /all-uploads`, `GET /specific-uploads`
+
+#### Route Mounting
+- Routes can be mounted at multiple paths if they serve different purposes
+- Example: `uploadsRouter` mounted at `/api/documents`, `/api/file`, and `/api/data`
+- Document mount points clearly in route setup comments
+
+#### Helper Functions
+- Share common logic (like `getEffectiveUserID`) across related routes when needed
+- Place helper functions at the top of route files, before route definitions
+- Use descriptive function names that indicate their purpose
+
+### API Endpoint Conventions
+
+#### HTTP Method Usage
+- **GET**: Retrieve data (no side effects)
+- **POST**: Create resources or perform actions (filtering, saving views)
+- **PUT**: Update entire resources
+- **PATCH**: Partial updates (status changes)
+- **DELETE**: Remove resources
+
+#### Response Format
+- Always return consistent response structure:
+  ```javascript
+  {
+    success: true/false,
+    message: "Descriptive message",
+    data: {...}, // or [...]
+    error: "Error message" // only on error
+  }
+  ```
+
+#### Error Handling
+- Use appropriate HTTP status codes (400, 401, 404, 500)
+- Provide descriptive error messages
+- Include error details in development mode
+- **Use Notification System**: Always use `createErrorResponse()` with notification helpers from `common-library`
+- **Backend Responses**: Include `notification` metadata object with `type`, `heading`, and `message`
+- **See**: `.cursor/rules/09-notification-error-handling.md` for complete notification system documentation
+
+### Authentication & Authorization Patterns
+
+#### Middleware Usage
+- Always use `requireAuth` middleware for protected routes
+- Check user roles when needed for authorization
+- Use helper functions for role-based data filtering
+
+#### VIEWER Role Pattern
+- Use `getEffectiveUserID()` helper function for VIEWER role support
+- Returns `createdByUserId` (supplier ID) for VIEWER users
+- Returns user's own ID for other roles
+- Store user preferences with authenticated user ID (not effective ID)
+
+### Loading State Management
+
+#### Initial State
+- Always start with `isLoading = true` to prevent UI flashes
+- Use `isInitializing` flag to track first-time data loading
+- Don't render UI until user data and roles are confirmed
+
+#### User Data in Redux
+- Set user data in Redux immediately after authentication (before navigation)
+- Check for existing user data in Redux before making API calls
+- Use Redux state to determine UI rendering
+
+### Code Organization
+
+#### Import Order
+1. External libraries (express, mongoose, etc.)
+2. Common library imports
+3. Local imports (models, middleware, helpers)
+4. Type imports (if using TypeScript)
+
+#### Function Organization
+1. Helper functions (at top of file)
+2. Route definitions (grouped by resource/action)
+3. Export statement (at bottom)
+
+#### Comments
+- Use JSDoc-style comments for route handlers
+- Include route path, HTTP method, and purpose
+- Document parameters and response format
+- Add examples for complex routes
+
+### Example Route File Structure
+```javascript
+import express from "express";
+import { Model, Helper } from 'common-library';
+import { User, UserRole } from '../orm.js';
+import { requireAuth } from './auth.js';
+
+const router = express.Router();
+
+/**
+ * Helper function description
+ */
+const helperFunction = async (req) => {
+  // Implementation
+};
+
+/**
+ * Route description
+ * GET /resource
+ */
+router.get('/resource', requireAuth, async (req, res) => {
+  // Implementation
+});
+
+export default router;
+```
+
+### SKU Matching & Search Patterns
+
+#### Exact SKU Matching
+- **Backend**: Use exact string matching for SKU searches (no leading zero wildcards)
+- **Implementation**: Regex pattern `^${escaped}$` with exact string comparison in filter
+- **Behavior**: "001" matches only "001", not "0001" or "1"
+- **Location**: `backend/routes/dataHandling.js` - `POST /filterItem` endpoint
+
+#### Multiple SKU Search Options
+- **File Upload**: Excel file with SKUs in first column (first row ignored as headers)
+- **Manual Input**: Comma-separated SKU values in input field (e.g., "001, 002, 003")
+- **Layout**: Side-by-side with "OR" divider (11-2-11 column span distribution)
+- **Mutual Disabling**: When one method is active, the other is disabled
+- **Location**: `frontend/src/pages/SearchDownload/multipleSKU/index.tsx`
+
+#### Column Selection State Management
+- **Separate States**: Single SKU and Multiple SKU views have separate column selections
+- **Model Fields**: `singleSKUSelectedColumns` and `multipleSKUSelectedColumns` in MongoDB `SelectedView` model
+- **API Parameter**: `viewType: 'single' | 'multiple'` in `POST /api/data/save-selected-view`
+- **No Backward Compatibility**: Legacy `selectedColumns` field removed
+
+### Upload Data Display Patterns
+
+#### Upload History Table
+- **Data Source**: PostgreSQL `Upload` table via `GET /api/documents/all-uploads`
+- **Optional Filter**: `?user_id=1` query parameter for user-specific uploads
+- **Response Fields**: `id`, `key_name`, `processing_status`, `fileName` (from `s3_meta`), `uploadedByUserName`, `created_at`, `updated_at`
+- **Styling**: Match SearchDownload summary table (dark headers, light cells, alternating rows)
+- **Auto-Refresh**: Refresh table after successful file upload
+
+#### Date Formatting
+- **Format**: `DD/MM/YYYY @ HH:MMAM/PM` (e.g., "16/11/2025 @ 11:30PM")
+- **Utility**: `formatDateTime()` in `frontend/src/utils/dateFormatter.ts`
+- **Usage**: UploadData table, EndUsers page, and other date displays
+
+### Column Selector Modal Patterns
+
+#### Conditional Opening
+- **Only Open When Results Found**: Modal opens only when `results.summary.found > 0`
+- **No Results Handling**: Show info message only, do not open modal
+- **Applied To**: Both Excel file processing and manual SKU search
+
+#### Select All / Deselect All
+- **Select All**: Selects all available columns (required + optional)
+- **Deselect All**: Deselects all optional columns, keeps only required columns (defaultColumns)
+- **Simplified Logic**: No tracking of previous selections - Select All/Deselect All work independently of saved state
+- **Counter Display**: Shows "X of Y columns selected" adjacent to button
+- **Modal State Pattern**: Use temporary state (`tempSelectedColumns`) for modal interactions to prevent useEffect interference
+- **Pattern**: Simple toggle - Select All selects everything, Deselect All keeps only required columns. Previously saved selections are treated like any other optional column.
+
+### Constants Management
+- **NO HARDCODED VALUES**: Never hardcode string literals, enums, or magic values directly in code
+- **Centralized Constants**: Define all constants in `common-library/constants/` directory
+- **Constant File Pattern**: Create dedicated constant files (e.g., `skuTypes.ts`, `userRoles.ts`, `standardHeaders.ts`) for related constants
+- **Export Pattern**: Export constants from `common-library/constants/index.ts` for easy importing
+- **Usage**: Always import and use constants instead of hardcoded strings
+- **Type Safety**: Use TypeScript `as const` and type definitions for type-safe constants
+
+### Standard Headers & Header Mapping Centralization
+- **Single Source of Truth**: All standard header definitions in `common-library/constants/standardHeaders.ts`
+- **Standard Headers**: `STANDARD_HEADER_FIELDS` (47 field names), `FIELD_DISPLAY_NAME_MAP` (field → display name)
+- **Source Header Mapping**: `REFINED_NAME_TO_FIELD_MAP` (Excel headers → standardized fields, uses lowercase keys)
+- **Backend Import**: Always import from `@common-library` in lambda (`lambdas/process-data/src/helpers/headerMapping.ts`)
+- **Frontend Import**: Always import from `@common-library` via `frontend/src/pages/SearchDownload/common/standardHeaders.ts`
+- **Always Include**: Backend always includes all 47 standard headers (adds blank "-" for missing)
+- **Frontend Merge**: Use `mergeStandardHeadersWithAvailable()` to ensure all standard headers are shown
+- **Chronological Order**: Headers must appear in exact order from `STANDARD_HEADER_FIELDS`
+- **No Duplication**: Never duplicate header mappings or standard header lists - always import from common-library
+- **Lowercase Matching**: All header comparisons use lowercase for case-insensitive matching (see Excel Header Processing section)
+
+### Lambda Trigger Patterns
+- **Backend Proxy Route**: Always use backend proxy route `/api/file/trigger-cleanup` instead of calling lambda directly
+- **Environment Variable**: Use `LAMBDA_CLEANUP_URL` in backend (full URL including path, e.g., `http://localhost:5001/api/v1/process-data-cleanup`)
+- **Frontend Calls**: Frontend calls backend proxy route, backend forwards to lambda
+- **Security Headers**: 
+  - Regular users: `x-triggered: 'EVENT_BRIDGE'`
+  - Super admin: `x-access-layer: 'SUPER_USER'`
+- **Request Body**: Always include `{ documentKey, userID }` for security validation
+- **Error Handling**: Silently log errors for background operations (don't show user notifications)
+- **Table Refresh**: Refresh table on lambda success to show updated status
+- **CORS**: Custom headers (`x-access-layer`, `x-triggered`) must be added to CORS allowed headers
+- **URL Configuration**: `LAMBDA_CLEANUP_URL` should be the complete endpoint URL (no path appending in code)
+
+### Manual Cleanup Failsafe Pattern
+- **Super Admin Only**: Manual cleanup triggers only visible to super admin users
+- **Status Check**: Only show trigger button for `"PROCESSING"` status files
+- **Modal Pattern**: Use regular `Modal` component (not `Modal.confirm`) for better styling control
+- **Immediate Close**: Close modal immediately after trigger (allows parallel triggers)
+- **Background Processing**: Trigger runs in background, notifications appear on completion
+- **Security Validation**: Backend validates `userID` matches document owner (super admin bypass)
+
+### Header Dropdown Patterns
+- **User Info Section**: Display at top of dropdown with name, email, and login type (Tag)
+- **Right Alignment**: All dropdown items should be right-aligned
+- **Icon Placement**: Icons appear after text (right side) using custom label with flex layout
+- **Custom Labels**: Use JSX in `label` prop for custom layouts (icons after text)
+- **Disabled Items**: Use `disabled: true` for non-clickable info sections
+- **Styling**: Use consistent spacing (`gap: '22px'` for icon-text spacing)
+
+### Redux User State Management
+- **Single Role String**: Redux user state stores `role` as a single string, not an array
+- **State Structure**: `{ id, name, role, subscriptionStartDate, subscriptionEndDate, isAuthenticated }`
+- **Role Checking Pattern**: Always normalize role to lowercase and use string comparison
+  ```typescript
+  const normalizedRole = user.role?.toLowerCase() || '';
+  const isSuperAdmin = normalizedRole === "superadmin";
+  const isSupplier = normalizedRole === "supplier";
+  const isViewer = normalizedRole === "viewer" || normalizedRole === "end_user";
+  ```
+- **No Admin Role**: Only `superadmin`, `supplier`, and `viewer`/`end_user` roles exist - no `admin` role
+- **Backend Response**: Auth endpoints return `role` as string (primary role), not array
+- **Never Use Array Methods**: Don't use `roles.includes()` or `Array.isArray(roles)` - `roles` doesn't exist
+
+### Duplicate API Call Prevention
+- **useRef Pattern**: Always use `useRef` to prevent duplicate concurrent API calls in `useEffect` hooks
+- **Why**: React StrictMode in development causes components to render twice, triggering duplicate API calls
+- **When to Use**: Apply to all `useEffect` hooks that make API calls, especially those that run on component mount
+- **Ref Guard Pattern**: 
+  1. Create a ref: `const fetchingRef = useRef(false);` (or `suppliersFetchedRef`, `uploadsFetchedRef`, etc.)
+  2. Check ref at start of async function: `if (fetchingRef.current) return;`
+  3. Set ref to `true` before API call: `fetchingRef.current = true;`
+  4. Reset ref in `finally` block: `fetchingRef.current = false;`
+  5. Reset ref on error to allow retry: `fetchingRef.current = false;` in catch block
+- **Dependency Arrays**: Include all dependencies in `useEffect` dependency array, ref guards prevent duplicates even with multiple renders
+- **Multiple Ref Guards**: Use separate refs for different API calls in the same component (e.g., `fetchingRef` for main data, `suppliersFetchedRef` for suppliers list)
+
+#### Example Pattern
+```typescript
+// ✅ GOOD: Prevent duplicate API calls with ref guard
+const fetchingRef = useRef(false);
+
+useEffect(() => {
+  // Prevent duplicate concurrent calls
+  if (fetchingRef.current) {
+    return;
+  }
+
+  const fetchData = async () => {
+    fetchingRef.current = true;
+    try {
+      setLoading(true);
+      const response = await axiosInstance.get('/api/endpoint');
+      // Handle response
+    } catch (err) {
+      // Handle error
+      fetchingRef.current = false; // Allow retry on error
+    } finally {
+      setLoading(false);
+      fetchingRef.current = false;
+    }
+  };
+
+  fetchData();
+}, [dependency1, dependency2]);
+
+// ❌ BAD: No ref guard - will make duplicate calls in React StrictMode
+useEffect(() => {
+  const fetchData = async () => {
+    setLoading(true);
+    const response = await axiosInstance.get('/api/endpoint');
+    // Handle response
+    setLoading(false);
+  };
+  fetchData();
+}, [dependency]);
+```
+
+#### When to Use Ref Guards
+- ✅ All `useEffect` hooks that make API calls
+- ✅ API calls triggered on component mount
+- ✅ API calls in modals that open/close
+- ✅ API calls that depend on user roles or permissions
+- ❌ Don't use for form submissions (user-initiated actions)
+- ❌ Don't use for event handlers (button clicks, etc.)
+
+#### Example Pattern
+```typescript
+// ✅ GOOD: Define in common-library/constants/skuTypes.ts
+export const SKU_SEARCH_TYPE = {
+  SINGLE: 'SINGLE',
+  MULTIPLE: 'MULTIPLE',
+} as const;
+
+export type SKUSearchType = typeof SKU_SEARCH_TYPE[keyof typeof SKU_SEARCH_TYPE];
+
+// ✅ GOOD: Import and use
+import { SKU_SEARCH_TYPE } from 'common-library';
+const searchType = SKU_SEARCH_TYPE.MULTIPLE;
+
+// ❌ BAD: Hardcoded values
+const searchType = 'MULTIPLE';
+```
+
+#### When to Create Constants
+- Enum-like values (e.g., 'SINGLE', 'MULTIPLE', 'SUPPLIER', 'VIEWER')
+- Status values (e.g., 'PENDING', 'COMPLETED', 'FAILED')
+- Configuration values that might change
+- Magic strings used in multiple places
+- Database enum values
+- API response status codes
+- Any string literal used in conditional logic or comparisons
+
+### Type Centralization Pattern
+- **DRY Principle**: When a type is used in multiple locations, centralize it in a common types file
+- **Frontend Pattern**: Create `types.ts` file in component's `common/` folder for shared types
+- **Backend Pattern**: Define constants at top of route file for validation and usage
+- **Single Source of Truth**: One type definition, imported everywhere it's used
+
+#### Frontend Type Centralization
+```typescript
+// ✅ GOOD: Define in frontend/src/pages/ComponentName/common/types.ts
+export type ViewType = 'single' | 'multiple' | 'download-extract';
+
+// ✅ GOOD: Import and use in multiple files
+import type { ViewType } from './common/types';
+
+interface Props {
+  viewType: ViewType;
+}
+
+// ❌ BAD: Duplicate type definitions
+// File 1:
+type ViewType = 'single' | 'multiple' | 'download-extract';
+// File 2:
+type ViewType = 'single' | 'multiple' | 'download-extract';
+```
+
+#### Backend Constant Pattern
+```javascript
+// ✅ GOOD: Define at top of route file
+const VIEW_TYPE = {
+  SINGLE: 'single',
+  MULTIPLE: 'multiple',
+  DOWNLOAD_EXTRACT: 'download-extract'
+};
+const VALID_VIEW_TYPES = Object.values(VIEW_TYPE);
+
+// ✅ GOOD: Use for validation
+if (!VALID_VIEW_TYPES.includes(viewType)) {
+  return res.status(400).json({ error: `viewType must be one of: ${VALID_VIEW_TYPES.join(', ')}` });
+}
+
+// ✅ GOOD: Use in logic
+if (viewType === VIEW_TYPE.SINGLE) {
+  // Handle single view
+}
+
+// ❌ BAD: Hardcoded strings
+if (viewType === 'single') { // Hardcoded
+  // Handle single view
+}
+```
+
+#### When to Centralize Types
+- Type used in 3+ files/components
+- Type represents a shared concept (e.g., ViewType, StatusType)
+- Type might need to be extended in the future
+- Type is used in both frontend and backend (consider shared constants)
+- Type is part of an API contract
+
+### Cursor Context Maintenance
+- Whenever the user asks to "update context," refresh `.cursor/rules/04-current-context.md` (and related rule files if needed) so future chats inherit the latest project state.
+- **Pattern Identification**: When updating context, identify recurring patterns, conventions, and best practices from the work done.
+- **Rule Updates**: If patterns emerge that should become standard practice, update this `.cursorrules` file with:
+  - New naming conventions discovered
+  - Code organization patterns
+  - API design patterns
+  - Authentication/authorization patterns
+  - Error handling patterns
+  - Any other conventions that should be consistently followed
+- **Proactive Updates**: Don't wait for explicit requests - if you notice a pattern that should be documented, add it to the appropriate section in this file.
+
+## Project Structure & Configuration
+
+### Git Ignore Pattern
+- **Single Root .gitignore**: Maintain only ONE `.gitignore` file at the project root
+- **Consolidation**: All folder-level `.gitignore` files should be merged into the root `.gitignore`
+- **Organization**: Structure the root `.gitignore` with clear sections:
+  1. Global - Operating System Files (macOS, Windows, Linux)
+  2. Global - Editor & IDE Files
+  3. Tech Stack - Node.js & Package Managers
+  4. Tech Stack - Build & Output Directories
+  5. Tech Stack - Environment & Configuration
+  6. Tech Stack - Logs & Runtime
+  7. Tech Stack - Testing & Coverage
+  8. Tech Stack - Caching
+  9. Folder-Specific - Backend/Frontend/Lambdas/Common Library
+  10. Monorepo - TurboRepo
+  11. Temporary & Backup Files
+  12. Security - Sensitive Files
+- **Cross-Platform Support**: Always include ignore patterns for:
+  - macOS: `.DS_Store`, `.Spotlight-V100`, `.Trashes`, `**/.DS_Store`
+  - Windows: `Thumbs.db`, `Desktop.ini`, `$RECYCLE.BIN/`
+  - Linux: `*~`, `.directory`, `.Trash-*`
+- **Tech Stack Coverage**: Include patterns for Node.js, TypeScript, Vite, TurboRepo, pnpm, and other tools in use
+- **No Duplicate .gitignore Files**: Remove any `.gitignore` files from subdirectories after merging into root
+
+### Build & Serve Command Patterns
+
+#### Backend Build & Serve
+- **Build Process**: Backend build script copies files to `dist/` without TypeScript compilation (files remain as `.ts`)
+- **Serve Command**: Must use `tsx` instead of `node` to execute TypeScript files: `"serve": "tsx dist/index.js"`
+- **Reason**: Since build doesn't compile TypeScript, Node.js cannot directly run `.ts` files
+- **Pattern**: Match dev workflow - if dev uses `tsx`, serve should also use `tsx`
+
+#### Path Resolution for Source/Dist Compatibility
+- **Problem**: Files imported from both source and dist directories need dynamic path resolution
+- **Solution**: Use `__dirname` detection to adjust paths based on execution context
+- **Pattern**:
+  ```javascript
+  import { fileURLToPath } from "url";
+  import { dirname, resolve } from "path";
+  
+  const __filename = fileURLToPath(import.meta.url);
+  const __dirname = dirname(__filename);
+  
+  // Detect if running from dist directory
+  const isDist = __dirname.endsWith('/dist') || __dirname.endsWith('\\dist');
+  
+  // Adjust path based on context
+  const filePath = isDist 
+    ? resolve(__dirname, "../../relative/path")  // From dist: go up 2 levels
+    : resolve(__dirname, "../relative/path");   // From source: go up 1 level
+  ```
+- **Use Cases**: Static assets, config files, swagger.json, or any file that needs to work from both locations
+
+#### Concurrently Command Naming
+- **Always Use Readable Names**: Use `--names` flag to provide human-readable process identifiers
+- **Add Colors**: Use `--prefix-colors` for visual distinction between services
+- **Pattern**:
+  ```json
+  "serve:all": "concurrently --names \"backend,lambda\" --prefix-colors \"blue,green\" \"command1\" \"command2\""
+  ```
+- **Benefits**: Easier debugging, better log readability, consistent output format
+- **Naming Convention**: Use service names (backend, frontend, lambda) not generic terms
+
+#### Lambda Build Output Naming
+- **File Naming Consistency**: Lambda output files should match package name pattern
+- **Example**: Package `process-data-lambda` → output file `process-data.js` (not `data-processor.js`)
+- **Clean Scripts**: Ensure clean scripts reference correct output filenames
+- **Pattern**: `{package-name-without-suffix}.js` (remove `-lambda` suffix if present)
+
+#### Monorepo Script Organization
+- **DRY Principle**: Reuse individual serve commands in aggregate commands
+- **Pattern**:
+  ```json
+  "serve:backend": "pnpm --filter backend serve",
+  "serve:lambda": "pnpm --filter process-data-lambda serve",
+  "serve:all": "concurrently --names \"backend,lambda\" \"pnpm run serve:backend\" \"pnpm run serve:lambda\""
+  ```
+- **Benefits**: Single source of truth, easier maintenance, consistent behavior
+
+#### Port Configuration
+- **Environment Variables**: Ports configured via `.env` files in each workspace
+- **Backend Default**: Defaults to `3000` if `PORT` not set in `backend/.env`
+- **Documentation**: Document default ports and how to override them
+- **Access URLs**: Always document the access URLs for each service in serve commands
+
+#### Build Prerequisites
+- **Always Build First**: Serve commands require `dist/` folders from build process
+- **Check Build**: Verify build completed successfully before serving
+- **Error Handling**: Provide clear error messages if `dist/` folders are missing
+- **Pattern**: `pnpm build && pnpm serve` or separate commands with clear documentation
+
+#### Build Performance Optimization
+- **Turbo Caching**: Always enable caching in `turbo.json` with `"cache": true`
+- **Avoid --force Flag**: Don't use `--force` in default build commands (defeats caching)
+- **Version Checks**: Keep version checks mandatory in main build command
+- **Incremental Builds**: Remove unnecessary `clean` steps from build scripts (Turbo handles cache invalidation)
+- **TypeScript Compilation**: Let bundlers (Vite, esbuild) handle TypeScript instead of separate `tsc` runs
+- **Cache Management**: Document cache location (`.turbo/`) and when to clear it
+
+#### Build Command Patterns
+- **Default Build**: `pnpm build` - Uses cache, includes version check
+- **Force Build**: `pnpm build:force` - Bypasses cache, for troubleshooting
+- **Workspace Builds**: Use `pnpm --filter <workspace> build` for individual packages
+- **Clean Builds**: Provide `build:clean` variant when manual cleanup is needed
+- **Type Checking**: Provide `build:check` variant when explicit type checking is needed
+
+#### Performance Expectations
+- **First Build**: 60-90s (no cache, full compilation)
+- **Incremental (no changes)**: 2-5s (90-95% faster with cache)
+- **Incremental (1 package)**: 10-20s (70-85% faster)
+- **Cache Location**: `.turbo/` directory (keep unless troubleshooting)
+
+### Excel Header Processing & Matching
+
+#### Lowercase Standardization (2025-12-05)
+- **CRITICAL**: All header comparisons use lowercase for case-insensitive matching
+- **Excel Parsing**: Headers are converted to lowercase immediately in `parseExcelFile()`
+- **Header Matching**: All matching logic normalizes headers to lowercase before comparison
+- **Storage**: All headers stored in lowercase for consistency across the application
+
+#### Excel File Parsing Pattern
+```typescript
+// Headers converted to lowercase immediately
+const headers = data[0].map((header: unknown) => String(header || "").trim().toLowerCase());
+```
+
+#### Header Matching Pattern
+```typescript
+// Always normalize to lowercase before matching
+const normalizedHeader = String(header).trim().toLowerCase();
+const backendFieldName = getFieldNameFromRefinedName(normalizedHeader);
+```
+
+#### Standard Headers Configuration
+- **FIELD_DISPLAY_NAME_MAP**: Maps backend field names to display names (e.g., `'product_sku': 'Product SKU'`)
+- **REFINED_NAME_TO_FIELD_MAP**: Reverse mapping with lowercase keys for case-insensitive lookup
+- **getFieldNameFromRefinedName()**: Automatically normalizes input to lowercase before lookup
+
+#### Rules for Header Processing
+1. **Always normalize to lowercase**: Convert headers to lowercase immediately after parsing
+2. **Use helper functions**: Use `getFieldNameFromRefinedName()` which handles normalization
+3. **Store in lowercase**: All headers stored in lowercase for consistency
+4. **Case-insensitive matching**: All comparisons use lowercase for robustness
+5. **Future-proof**: New fields automatically work with lowercase matching
+
+#### Files Using Header Processing
+- **`common-library/helpers/excelParser.ts`**: Parses Excel and converts headers to lowercase
+- **`lambdas/process-data/src/helpers/headerMapping.ts`**: Creates header mappings using lowercase
+- **`common-library/constants/standardHeaders.ts`**: Defines standard headers and matching logic
+- **`lambdas/process-data/src/routes/cleanup-data.ts`**: Processes headers using lowercase
+- **`frontend/src/pages/SearchDownload/common/standardHeaders.ts`**: Frontend header matching uses lowercase
+
+#### Benefits
+- **Case-Insensitive**: Handles "Product SKU", "product sku", "PRODUCT SKU" all the same way
+- **Future-Proof**: New fields work automatically without worrying about case variations
+- **Consistent**: Same lowercase approach across entire application
+- **Robust**: Handles Excel files with inconsistent header casing gracefully

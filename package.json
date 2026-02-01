@@ -1,0 +1,42 @@
+{
+  "name": "regsurance",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "check:node-version": "pnpm exec tsx _scripts/check-node-version.ts",
+    "set:env": "cp common-library/.env.sample common-library/.env && cp backend/.env.sample backend/.env && cp frontend/.env.sample frontend/.env && cp lambdas/process-data/.env.sample lambdas/process-data/.env",
+    "build": "pnpm run check:node-version && turbo build",
+    "build:force": "pnpm run check:node-version && turbo build --force",
+    "kill-port": "./_scripts/port-killer/kill-port.sh",
+    "dev": "pnpm run check:node-version && turbo dev",
+    "start": "pnpm run dev:all",
+    "serve:frontend": "pnpm --filter frontend serve",
+    "serve:backend": "pnpm --filter backend serve",
+    "serve:lambda": "pnpm --filter process-data-lambda serve",
+    "serve": "pnpm run check:node-version && concurrently --names \"frontend,backend,lambda\" --prefix-colors \"blue,green,yellow\" \"pnpm serve:frontend\" \"pnpm serve:backend\" \"pnpm serve:lambda\"",
+    "clean": "pnpm store prune && turbo clean",
+    "clean:hard": "pnpm clean && rm -rf .turbo node_modules package-lock.json && turbo clean:hard",
+    "clean:build": "pnpm clean && turbo clean:build",
+    "migrate": "pnpm --filter backend migrate",
+    "migrate:undo": "pnpm --filter backend migrate:undo",
+    "migrate:undo:all": "pnpm --filter backend migrate:undo:all",
+    "migrate:status": "pnpm --filter backend migrate:status",
+    "migrate:cleanup-duplicates": "pnpm --filter backend migrate:cleanup-duplicates",
+    "migrate:generate-config": "pnpm --filter backend migrate:generate-config",
+    "vulnerability:check": "pnpm exec tsx _scripts/vulnerability-check.ts"
+  },
+  "devDependencies": {
+    "@swc/core": "^1.7.36",
+    "@swc/core-darwin-arm64": "1.7.36",
+    "@types/node": "^22.18.11",
+    "concurrently": "latest",
+    "tsx": "^4.20.6",
+    "turbo": "latest"
+  },
+  "packageManager": "pnpm@10.13.1",
+  "pnpm": {
+    "overrides": {
+      "object-path": ">=0.11.6"
+    }
+  }
+}

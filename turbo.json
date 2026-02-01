@@ -1,0 +1,43 @@
+{
+    "$schema": "https://turborepo.org/schema.json",
+    "tasks": {
+      "build": {
+        "dependsOn": ["^build", "process-data-lambda#build:lambda"],
+        "outputs": ["frontend/dist/**", "backend/dist/**", "lambdas/process-data/dist/**", "lambdas/process-data/process-data.js"],
+        "cache": true
+      },
+      "process-data-lambda#build:lambda": {
+        "outputs": ["lambdas/process-data/process-data.js"]
+      },
+      "dev": {
+        "cache": false,
+        "persistent": true
+      },
+      "backend#dev": {
+        "cache": false,
+        "persistent": true
+      },
+      "frontend#dev": {
+        "cache": false,
+        "persistent": true
+      },
+      "process-data-lambda#dev": {
+        "cache": false,
+        "persistent": true
+      },
+      "test": {
+        "outputs": []
+      },
+      "lint": {},
+      "clean": {
+        "cache": false
+      },
+      "clean:hard": {
+        "cache": false
+      },
+      "clean:build": {
+        "cache": false
+      }
+    }
+  }
+  

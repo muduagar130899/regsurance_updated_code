@@ -1,0 +1,957 @@
+.crm-search-download-file {
+    &__main-title,
+    &__table-title {
+        margin: 0 0 25px 0 !important;
+        text-align: left;
+        font-size: 1.6rem !important;
+        font-weight: 700 !important;        //background : #40a9ff
+    }
+
+    .ant-row {
+        row-gap: 15px !important;
+    }
+
+    &__search-title {
+        font-size: 15px; 
+        color: #374151;
+        font-weight: 500;
+        margin-top: 13px;
+        margin-bottom: 6px;
+    }
+
+    &__adjust-top {
+        margin-top: 0;
+    }
+
+    &__save-columns-button {
+        width: auto !important;
+
+        &.ant-btn {
+            gap: 15px;
+        }
+    }
+
+    &__card {
+        width: 100%;
+        text-align: left;
+        border: 0 !important;
+    }
+
+    &__no-skus-message {
+        margin-bottom: 16px;
+        text-align: left;
+        padding: 40px 20px;
+
+        &-text {
+            font-size: 16px;
+            color: #666;
+            margin: 0;
+        }
+    }
+
+    &__results-card {
+        text-align: left;
+
+        & .ant-card-body{
+            padding-bottom: 0px !important;
+        }
+    }
+
+    &__results-title {
+        margin-bottom: 25px;
+        text-align: left;
+    }
+
+    &__columns-container {
+        padding: 16px;
+        background-color: #f6f8fa;
+        border-radius: 6px;
+        border: 1px solid #e5e7eb;
+        margin-bottom: 16px;
+    }
+
+    &__save-button-container {
+        text-align: right;
+        margin-top: 16px;
+    }
+
+    &__search-container {
+        margin-bottom: 16px;
+    }
+
+    &__search-input-container {
+        width: 100%;
+    }
+
+    &__search-button {
+        width: 60px !important;
+    }
+
+    &__show-filters-button {
+        .ant-btn {
+          width: 100% !important;
+          margin-top: 20px;
+          margin-bottom: -20px;
+      
+          background: #40a9ff !important;
+          padding: 6px 16px !important;   // ⬇️ reduced vertical padding
+          height: auto !important;        // allow padding to control height
+          border-radius: 8px;
+      
+          transition: background-color 0.2s ease;
+        }
+      
+        .ant-btn:hover,
+        .ant-btn:focus {
+          background: #2f89ff !important; // slightly darker blue
+        }
+      }
+      
+
+    &__autocomplete {
+        width: 100%;
+    }
+
+    &__filters-modal {
+        .ant-modal {
+            width: 80vw !important;
+            max-width: 80vw;
+        }
+    
+        .ant-modal-content {
+            display: flex;
+            flex-direction: column;
+        }
+    
+        .ant-modal-body {
+            overflow-y: auto;
+            max-height: 100vh;
+        }
+    }
+
+    &__modal-footer-button {
+        height: 50px;
+        width: 100px;
+    }
+
+    &__checkbox-group {
+        width: 100%;
+    }
+
+    &__checkbox-item {
+        margin-bottom: 8px;
+        
+        &.ant-checkbox-wrapper-disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+    }
+
+    &__default-indicator {
+        color: #7cb305;
+        font-size: 12px;
+        font-weight: 500;
+        margin-left: 4px;
+    }
+
+    &__table-view-card {
+        margin-top: 20px;
+    }
+
+    &__table-title {
+        margin-bottom: 20px;
+        text-align: left;
+    }
+
+    &__summary-section {
+        background-color: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        margin-bottom: 40px;
+    }
+
+    &__summary-table {
+        width: 100%;
+        border-collapse: collapse;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        overflow: hidden;
+        background-color: #ffffff;
+
+        .ant-table {
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .ant-table-container {
+            border: none;
+        }
+
+        .ant-table-thead {
+            margin: 0;
+            padding: 0;
+
+            > tr {
+                > th {
+                    background-color: #f6f8fa !important;
+                    font-weight: 600;
+                    color: #374151;
+                    border-bottom: 2px solid #e5e7eb;
+                    padding: 20px 16px;
+                    text-align: left !important;
+                    white-space: nowrap;
+                    min-width: 120px;
+                    height: auto;
+                }
+            }
+        }
+
+        .ant-table-tbody {
+            margin: 0;
+            padding: 0;
+
+            > tr {
+                height: 50px;
+                background-color: #ffffff;
+                
+                &:hover {
+                    background-color: #f3f4f6;
+                }
+
+                &:first-child {
+                    border-top: none;
+                }
+
+                > td {
+                    color: #374151;
+                    border-bottom: 1px solid #e5e7eb;
+                    border-right: 1px solid #f0f0f0;
+                    padding: 12px 16px;
+                    text-align: left !important;
+                    white-space: nowrap;
+
+                    &.crm-search-download-file__summary-label {
+                        background-color: #f6f8fa;
+                        font-weight: 600;
+                        color: #374151;
+                        border-right: 2px solid #e5e7eb;
+                        width: 22%;
+                        max-width: 22%;
+                    }
+
+                    &.crm-search-download-file__summary-value {
+                        color: #374151;
+                        min-width: 100px;
+                    }
+                }
+
+                &:last-child > td {
+                    border-bottom: 1px solid #e5e7eb;
+                }
+            }
+        }
+
+        .ant-table-body {
+            margin: 0;
+        }
+    }
+
+    &__table-container {
+        overflow-x: auto;
+        width: 100%;
+    }
+
+    &__data-table {
+        width: 100%;
+        min-width: max-content;
+
+        .ant-table {
+            width: 100%;
+            min-width: max-content;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .ant-table-container {
+            width: 100%;
+            min-width: max-content;
+            border: none;
+        }
+
+        .ant-table-thead {
+            margin: 0;
+            padding: 0;
+
+            > tr {
+                // Hide measure row
+                &.ant-table-measure-row {
+                    display: none !important;
+                }
+
+                > th {
+                    background-color: #f6f8fa !important;
+                    font-weight: 600;
+                    color: #374151;
+                    border-bottom: 2px solid #e5e7eb;
+                    padding: 20px 16px;
+                    text-align: left !important;
+                    white-space: nowrap;
+                    min-width: 120px;
+                    height: auto;
+                }
+            }
+        }
+
+        .ant-table-tbody {
+            margin: 0;
+            padding: 0;
+
+            > tr {
+                height: 50px;
+
+                &:nth-child(even) {
+                    background-color: #f9fafb;
+                }
+                
+                &:hover {
+                    background-color: #f3f4f6;
+                }
+
+                &:first-child {
+                    border-top: none;
+                }
+
+                > td {
+                    color: #374151;
+                    border-bottom: 1px solid #e5e7eb;
+                    border-right: 1px solid #f0f0f0;
+                    padding: 12px 16px;
+                    text-align: left !important;
+                    white-space: nowrap;
+                    min-width: 100px;
+                }
+            }
+        }
+
+
+        .ant-table-placeholder {
+            display: none;
+        }
+
+        .ant-empty {
+            display: none;
+        }
+    }
+
+    &__pivot-table {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    &__pivot-table-content {
+        width: 100%;
+        border-collapse: collapse;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        overflow: hidden;
+        background-color: #ffffff;
+
+        .ant-table {
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .ant-table-container {
+            border: none;
+        }
+
+        .ant-table-thead {
+            margin: 0;
+            padding: 0;
+
+            > tr {
+                > th {
+                    background-color: #f6f8fa !important;
+                    font-weight: 600;
+                    color: #374151;
+                    border-bottom: 2px solid #e5e7eb;
+                    padding: 20px 16px;
+                    text-align: left !important;
+                    white-space: nowrap;
+                    min-width: 120px;
+
+            &.crm-search-download-file__pivot-label {
+                background-color: #f6f8fa !important;
+                border-right: 2px solid #e5e7eb;
+                width: 22%;
+                max-width: 22%;
+                position: sticky;
+                left: 0;
+                z-index: 10;
+                top: 0;
+                text-align: left !important;
+            }
+
+                    &.crm-search-download-file__pivot-header-empty {
+                        background-color: #f6f8fa !important;
+                    }
+                }
+            }
+        }
+
+        .ant-table-tbody {
+            margin: 0;
+            padding: 0;
+
+            > tr {
+                height: 50px;
+
+                &:nth-child(even) {
+                    background-color: #f9fafb;
+                }
+                
+                &:hover {
+                    background-color: #f3f4f6;
+                }
+
+                &:first-child {
+                    border-top: none;
+                }
+
+                > td {
+                    &.crm-search-download-file__pivot-label {
+                        background-color: #f6f8fa;
+                        font-weight: 600;
+                        color: #374151;
+                        border-right: 2px solid #e5e7eb;
+                        padding: 12px 16px;
+                        text-align: left !important;
+                        white-space: nowrap;
+                        width: 22%;
+                        max-width: 22%;
+                        position: sticky;
+                        left: 0;
+                        z-index: 1;
+                    }
+
+                    &.crm-search-download-file__pivot-cell {
+                        color: #374151;
+                        border-bottom: 1px solid #e5e7eb;
+                        border-right: 1px solid #f0f0f0;
+                        padding: 12px 16px;
+                        text-align: left !important;
+                        white-space: nowrap;
+                        min-width: 100px;
+                    }
+                }
+            }
+        }
+
+        .ant-table-placeholder {
+            display: none;
+        }
+
+        .ant-empty {
+            display: none;
+        }
+
+        .ant-table-body {
+            margin: 0;
+        }
+
+        .ant-table-tbody > tr:first-child > td {
+            border-top: none;
+        }
+    }
+
+    &__pivot-header {
+        background-color: #f6f8fa;
+        font-weight: 600;
+        color: #374151;
+        border-bottom: 2px solid #e5e7eb;
+        padding: 20px 16px;
+        text-align: left !important;
+        white-space: nowrap;
+        min-width: 120px;
+    }
+
+    &__pivot-header-empty {
+        background-color: #f6f8fa;
+        font-weight: 600;
+        color: #374151;
+        border-bottom: 2px solid #e5e7eb;
+        padding: 20px 16px;
+        text-align: left;
+        white-space: nowrap;
+        min-width: 120px;
+    }
+
+    &__pivot-label {
+        background-color: #f6f8fa;
+        font-weight: 600;
+        color: #374151;
+        border-right: 2px solid #e5e7eb;
+        padding: 12px 16px;
+        text-align: left;
+        white-space: nowrap;
+        min-width: 200px;
+        position: sticky;
+        left: 0;
+        z-index: 1;
+    }
+
+    &__pivot-cell {
+        color: #374151;
+        border-bottom: 1px solid #e5e7eb;
+        border-right: 1px solid #f0f0f0;
+        padding: 12px 16px;
+        text-align: left;
+        white-space: nowrap;
+        min-width: 100px;
+    }
+
+    .ant-card-body {
+        padding: 15px;
+    }
+
+    .ant-select,
+    .ant-btn {
+        height: 50px;
+    }
+
+    &__sku-dropdown-item,
+    &__no-results-found {
+        height: 40px !important;
+
+        & .ant-select-item-option-content {
+            font-size: 16px;
+        }
+    }
+
+    // Custom checkbox styling
+    .ant-checkbox {
+        width: 20px;
+        height: 20px;
+        
+        .ant-checkbox-inner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #7cb305;
+            border-radius: 4px;
+            
+            &::after {
+                width: 6px;
+                height: 10px;
+            }
+        }
+        
+        &:hover .ant-checkbox-inner {
+            border-color: #7cb305;
+        }
+        
+        &.ant-checkbox-checked .ant-checkbox-inner {
+            background-color: #7cb305;
+            border-color: #7cb305;
+        }
+    }
+
+    &__tabs {
+        margin-top: 24px;
+
+        .ant-tabs-tab {
+            font-size: 16px;
+            padding: 15px 0;
+        }
+    }
+
+    &__file-info {
+        margin-top: 16px;
+        padding: 12px;
+        background-color: #f6f8fa;
+        border-radius: 6px;
+
+        &-card {
+            padding: 12px;
+        }
+    }
+
+    &__file-info-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    &__file-name {
+        margin: 0;
+        font-weight: 600;
+        color: #374151;
+    }
+
+    &__file-size {
+        margin: 4px 0 0 0;
+        font-size: 14px;
+        color: #6b7280;
+    }
+
+    &__remove-button {
+        color: #ef4444;
+        border: 3px solid #fecaca;
+        background-color: #fef2f2;
+        width: 50px;
+    }
+
+    &__upload-button-container {
+        margin-top: 20px;
+        text-align: right;
+    }
+
+    &__info-card {
+        margin-top: 20px;
+        text-align: left;
+    }
+
+    &__instructions-list {
+        margin: 0;
+        padding-left: 20px;
+        color: #6b7280;
+        line-height: 1.6;
+        font-size: 14px;
+        text-align: left;
+
+        li {
+            margin-bottom: 8px;
+        }
+    }
+
+    &__results-card {
+        margin-top: 20px;
+    }
+
+    &__section-title {
+        margin-bottom: 12px;
+    }
+
+    &__not-found-card {
+        padding: 12px;
+        background-color: #fff2f0;
+        border: 1px solid #ffccc7;
+        border-radius: 6px;
+        max-height: 200px;
+        overflow-y: auto;
+
+        p {
+            margin: 0;
+            color: #666;
+            font-size: 14px;
+        }
+    }
+
+    &__found-card {
+        padding: 12px;
+        background-color: #f6ffed;
+        border: 1px solid #b7eb8f;
+        border-radius: 6px;
+        max-height: 200px;
+        overflow-y: auto;
+
+        p {
+            margin: 0;
+            color: #666;
+            font-size: 14px;
+        }
+    }
+
+    &__table-header-row {
+        margin-bottom: 20px;
+    }
+
+    &__table-title-inline {
+        margin: 0;
+    }
+
+    &__show-more-row {
+        margin-top: 35px;
+    }
+
+    &__showing-all-text {
+        color: #666;
+    }
+
+    &__section-row {
+        margin-top: 24px;
+    }
+
+    &__file-info-card {
+        padding: 12px;
+
+        .ant-btn {
+            width: 60px;
+        }
+    }
+
+    &__modal-content {
+        max-height: 400px;
+        overflow-y: auto;
+        padding: 12px 0;
+
+        p {
+            margin: 0;
+            color: #374151;
+            font-size: 14px;
+            line-height: 1.6;
+            word-break: break-word;
+        }
+    }
+}
+
+
+.crm-search-download-file {
+
+    &__tabs {
+  
+      /* Tabs container */
+      .ant-tabs-nav {
+        margin-bottom: 24px;
+      }
+  
+      /* Make all tabs full width */
+      .ant-tabs-nav-list {
+        width: 100%;
+        display: flex;
+        background: #f6f8fa;
+        border-radius: 7px;
+        overflow: hidden;
+      }
+  
+      .ant-tabs-tab {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 0 !important;
+        padding: 10px 0 !important;
+        font-size: 16px;
+        font-weight: 600;
+        color: #374151;
+        background: transparent;
+        transition: all 0.25s ease;
+      }
+  
+      /* ACTIVE / SELECTED TAB */
+      .ant-tabs-tab.ant-tabs-tab-active {
+        background-color: #40a9ff !important;
+      }
+  
+      .ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn {
+        color: #ffffff !important;
+      }
+  
+      /* Hover effect (optional, subtle) */
+      .ant-tabs-tab:hover:not(.ant-tabs-tab-active) {
+        background-color: #e6eaec;
+        color: #000;
+      }
+  
+      /* Remove AntD underline / ink bar */
+      .ant-tabs-ink-bar {
+        display: none !important;
+      }
+    }
+  }
+
+  /* ================================
+   FORCE BLUE BORDER ON SKU SEARCH
+================================ */
+
+.crm-search-download-file {
+
+  /* Target AutoComplete inside Space.Compact */
+  &__search-input-container {
+
+    /* AutoComplete main box */
+    .ant-select-selector {
+      border: 2px solid #40a9ff !important;
+      border-radius: 8px !important;
+      transition: all 0.2s ease;
+    }
+
+    /* Hover */
+    .ant-select-selector:hover {
+      border-color: #40a9ff !important;
+    }
+
+    /* Focus */
+    .ant-select-focused .ant-select-selector {
+      border-color: #40a9ff !important;
+    //   box-shadow: 0 0 0 2px rgba(64, 169, 255, 0.25) !important;
+    }
+
+    /* Remove default inner borders */
+    .ant-select-selection-search-input {
+      border: none !important;
+      box-shadow: none !important;
+    }
+  }
+}
+
+
+
+/* =========================
+   DRAG & DROP – WHITE BG
+========================= */
+
+.crm-search-download-file {
+
+    .ant-upload.ant-upload-drag {
+      background-color: #ffffff !important;
+    //   border: 2px dashed #40a9ff;
+       box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
+      border-radius: 12px;
+    }
+  
+    .ant-upload.ant-upload-drag:hover {
+      background-color: #ffffff !important;
+    }
+  }
+  
+
+
+
+/* =========================
+   DRAG & DROP ICON STYLE
+========================= */
+
+.crm-search-download-file {
+
+    .ant-upload-drag-icon {
+      margin-bottom: 12px;
+    }
+  
+    .ant-upload-drag-icon svg {
+      font-size: 40px;
+      color: #40a9ff;
+      background: #e6f4ff;
+      padding: 15px;
+      border-radius: 50%;
+    }
+  }
+
+
+  
+
+/* =========================
+   UPLOAD BUTTON STYLING
+========================= */
+
+.crm-search-download-file {
+
+    /* =========================
+       SEARCH BAR (INPUT + ICON)
+    ========================= */
+  
+    /* Make only the INPUT grow */
+    .crm-search-download-file__search-input-container {
+      flex: 1;
+  
+      .ant-input {
+        border: 2px solid #40a9ff !important;
+        border-radius: 10px 0 0 10px;
+        box-shadow: none !important;
+      }
+  
+      .ant-input:hover,
+      .ant-input:focus {
+        border-color: #40a9ff !important;
+        box-shadow: none !important;
+      }
+    }
+  
+    /* Fix SEARCH ICON button width */
+    .crm-search-download-file__search-button {
+      width: 48px !important;   // ✅ fixed icon width
+      min-width: 48px !important;
+      padding: 0 !important;
+  
+      background-color: #40a9ff !important;
+      color: #ffffff !important;
+      border: none !important;
+      border-radius: 0 10px 10px 0;
+    }
+  
+    .crm-search-download-file__search-button:not(:disabled):hover {
+      background-color: #2f89ff !important;
+    }
+  
+    /* =========================
+       UPLOAD BUTTON (FULL WIDTH)
+       (kept working as before)
+    ========================= */
+  
+    .ant-btn-primary {
+      background-color: #40a9ff !important;
+      color: #ffffff !important;
+      border: none !important;
+    }
+  
+    .ant-btn-primary:not(:disabled):hover {
+      background-color: #2f89ff !important;
+    }
+  
+    .ant-btn-primary:disabled {
+      background-color: #40a9ff !important;
+      color: #fff !important;
+    }
+  }
+  
+  /* =========================================
+   FORCE BLUE BORDER FOR MANUAL SKU SEARCH
+   (Plain Input inside Space.Compact)
+========================================= */
+
+.crm-search-download-file {
+
+    /* Input takes remaining width */
+    .ant-space-compact {
+      width: 100%;
+    }
+  
+    /* 🔵 FORCE blue border always */
+    .ant-space-compact .ant-input {
+      border: 1px solid #40a9ff !important;
+      border-right: none !important; /* joins with search button */
+      border-radius: 10px 0 0 10px;
+      box-shadow: none !important;
+    }
+  
+    /* Hover */
+    .ant-space-compact .ant-input:hover {
+        border: 2px solid #40a9ff !important;
+    //   border-color: #2f9ef9 !important;
+    }
+  
+    /* Focus */
+    .ant-space-compact .ant-input:focus,
+    .ant-space-compact .ant-input-focused {
+      border-color: #40a9ff !important;
+      box-shadow: none !important;
+    }
+  
+    /* 🔍 Search icon button (fixed width) */
+    .crm-search-download-file__search-button {
+      width: 48px !important;
+      min-width: 48px !important;
+      padding: 0 !important;
+  
+      background-color: #40a9ff !important;
+      color: #ffffff !important;
+      border: 2px solid #40a9ff !important;
+      border-radius: 0 10px 10px 0;
+    }
+  
+    .crm-search-download-file__search-button:not(:disabled):hover {
+      background-color: #2f89ff !important;
+      border-color: #2f89ff !important;
+    }
+  }
+  
+  
