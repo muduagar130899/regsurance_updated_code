@@ -16,7 +16,7 @@ const sequelize = new Sequelize(
 //   {
 //     ...getSequelizeOptions(),
 //     define: {
-//       freezeTableName: true, // 🔥 THIS IS THE FIX
+//       freezeTableName: true, //  THIS IS THE FIX
 //       underscored: true,
 //     },
 //   } as any

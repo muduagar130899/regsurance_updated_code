@@ -88,15 +88,16 @@ const HeaderComponent = (props: { imageUrl?: string }) => {
         </div>
       ),
     },
-    {
-      key: "user-help-link",
-      label: (
-        <div className="crm-header__menu-item">
-          <QuestionCircleOutlined />
-          <span>Help</span>
-        </div>
-      ),
-    },
+    // {
+    //   key: "user-help-link",
+    //   disabled: true,
+    //   label: (
+    //     <div className="crm-header__menu-item">
+    //       <QuestionCircleOutlined />
+    //       <span>Help</span>
+    //     </div>
+    //   ),
+    // },
     { type: "divider" },
 
     {
